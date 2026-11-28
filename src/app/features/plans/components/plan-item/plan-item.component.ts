@@ -9,7 +9,6 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { filter } from 'rxjs';
 import { Button } from '../../../../core/modules/form/components/button/button.component';
 import { Toggle } from '../../../../core/modules/form/components/toggle/toggle.component';
@@ -21,24 +20,20 @@ import { Week } from '../../../../shared/components/week/week.component';
 
 @Component({
   selector: 'app-plan-item',
-  imports: [Toggle, Week, RouterLink, FormsModule, Button],
+  imports: [Toggle, Week, FormsModule, Button],
   template: `
     @let item = row();
 
-    <div
-      class="flex rounded-2xl bg-gray-700/30 p-3"
-      [class.cursor-pointer]="!readonly()"
-      [routerLink]="readonly() ? null : ['/plans', item.plan.id]"
-    >
+    <div class="flex rounded-2xl bg-gray-700/30 p-3" [class.cursor-pointer]="!readonly()">
       <div class="flex flex-col gap-1 w-full">
         <div class="flex justify-between w-full gap-2">
           <p class="font-medium">{{ item.plan.name }}</p>
           @if (!readonly()) {
-              <app-toggle
-                [id]="'plan-' + item.plan.id"
-                [ngModel]="item.plan.active"
-                (ngModelChange)="toggleActive($event)"
-              />
+            <app-toggle
+              [id]="'plan-' + item.plan.id"
+              [ngModel]="item.plan.active"
+              (ngModelChange)="toggleActive($event)"
+            />
           }
         </div>
 

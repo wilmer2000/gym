@@ -30,7 +30,12 @@
       @if (rows().length) {
         <div class="flex flex-col gap-2">
           @for (row of rows(); track row.plan.id) {
-            <app-plan-item [row]="row" (changed)="load()" />
+            <app-plan-item
+              [row]="row"
+              (changed)="load()"
+              [readonly]="true"
+              [routerLink]="['/plans', row.plan.id]"
+            />
           }
         </div>
       } @else {
