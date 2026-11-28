@@ -17,6 +17,7 @@ import { ExerciseSelector } from '../../../exercises/components/exercise-selecto
 import { Plan, PlanRow } from '../../interfaces/plan';
 import { PlanExerciseRepository } from '../../repositories/plan-exercise.repository';
 import { PlanRepository } from '../../repositories/plan.repository';
+import { TrainingService } from '../../../training/services/training.service';
 import { Section } from '../../../../shared/components/section/section.component';
 import { PlanItem } from '../plan-item/plan-item.component';
 
@@ -39,6 +40,7 @@ export class PlanDetailPage {
   private readonly router = inject(Router);
   private readonly modal = inject(ModalService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly training = inject(TrainingService);
 
   readonly plan = signal<Plan | null>(null);
   readonly exerciseIds = signal<string[]>([]);
@@ -50,6 +52,17 @@ export class PlanDetailPage {
 
   constructor() {
     this.load();
+  }
+
+  start(): void {
+    const plan = this.plan();
+
+    if (!plan) {
+      return;
+    }
+
+    this.training.start(plan.id);
+    void this.router.navigate(['/training']);
   }
 
   remove(): void {

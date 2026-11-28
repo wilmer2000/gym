@@ -24,16 +24,19 @@ export interface NavItem {
       transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
     }
     nav:has(> a:nth-child(3)[aria-current='location']) .dot {
-      transform: translateX(4rem);
+      transform: translateX(3.5rem);
     }
     nav:has(> a:nth-child(4)[aria-current='location']) .dot {
-      transform: translateX(8rem);
+      transform: translateX(7rem);
     }
     nav:has(> a:nth-child(5)[aria-current='location']) .dot {
-      transform: translateX(12rem);
+      transform: translateX(10.5rem);
     }
     nav:has(> a:nth-child(6)[aria-current='location']) .dot {
-      transform: translateX(16rem);
+      transform: translateX(14rem);
+    }
+    nav:has(> a:nth-child(7)[aria-current='location']) .dot {
+      transform: translateX(17.5rem);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

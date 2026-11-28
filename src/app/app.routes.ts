@@ -4,6 +4,7 @@ import { dashboardRoutes } from './features/dashboard/dashboard.route';
 import { exercisesRoutes } from './features/exercises/exercises.route';
 import { plansRoutes } from './features/plans/plans.route';
 import { profileRoutes } from './features/profile/profile.route';
+import { trainingRoutes } from './features/training/training.route';
 
 export const routes: Routes = [
   {
@@ -17,6 +18,7 @@ export const routes: Routes = [
       },
       ...dashboardRoutes,
       ...plansRoutes,
+      ...trainingRoutes,
       ...exercisesRoutes,
       ...profileRoutes,
       ...configRoutes,

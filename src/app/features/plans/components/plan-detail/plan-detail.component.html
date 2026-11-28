@@ -18,6 +18,7 @@
     </app-section>
 
     <div class="flex gap-2">
+      <button type="button" (click)="start()">Entrenar</button>
       <button type="button" [routerLink]="['/plans', item.plan.id, 'edit']">Editar</button>
       <button type="button" (click)="remove()">Eliminar</button>
     </div>

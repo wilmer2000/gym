@@ -1,0 +1,54 @@
+<app-container title="Entrenamiento">
+  <div header>
+    <app-button
+      [iconButton]="true"
+      [icon]="'hugeClock05'"
+      routerLink="/training/history"
+      aria-label="Historial"
+    />
+  </div>
+
+  @if (session(); as session) {
+    <app-section [title]="session.planName">
+      <div class="flex items-center justify-between gap-2 text-sm">
+        <span>Inicio: {{ session.startedAt | date: 'HH:mm' }}</span>
+        @if (session.bodyWeight !== null) {
+          <span>Peso corporal: {{ session.bodyWeight }} kg</span>
+        }
+      </div>
+    </app-section>
+
+    <app-section title="Ejercicios">
+      @for (row of rows(); track row.id) {
+        <app-training-item [row]="row" (begin)="begin(row)" (complete)="complete(row, $event)" />
+      }
+    </app-section>
+
+    <button type="button" class="btn-secondary" (click)="finish()">Terminar entrenamiento</button>
+  } @else {
+    <app-section title="Planes de hoy">
+      @if (today().length) {
+        <div class="flex flex-col gap-2">
+          @for (row of today(); track row.plan.id) {
+            <div class="flex items-center justify-between gap-2 rounded-2xl bg-gray-700/30 p-3">
+              <div class="flex flex-col">
+                <p class="font-medium">{{ row.plan.name }}</p>
+                <p class="text-sm text-gray-500">
+                  {{ row.exercises }} ejercicio{{ row.exercises === 1 ? '' : 's' }}
+                </p>
+              </div>
+              <button type="button" class="w-auto px-6" (click)="start(row.plan.id)">
+                Empezar
+              </button>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="flex flex-col items-center gap-2 py-8 text-center">
+          <p class="text-sm text-gray-500">Hoy no hay planes programados.</p>
+          <a routerLink="/plans">Ver planes</a>
+        </div>
+      }
+    </app-section>
+  }
+</app-container>
