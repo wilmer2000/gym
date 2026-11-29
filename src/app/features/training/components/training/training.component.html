@@ -19,9 +19,12 @@
     </app-section>
 
     <app-section title="Ejercicios">
-      @for (row of rows(); track row.id) {
-        <app-training-item [row]="row" (begin)="begin(row)" (complete)="complete(row, $event)" />
-      }
+      <app-training-stack
+        [rows]="rows()"
+        (begin)="begin($event)"
+        (complete)="complete($event.row, $event.weight)"
+        (dropped)="drop($event)"
+      />
     </app-section>
 
     <button type="button" class="btn-secondary" (click)="finish()">Terminar entrenamiento</button>

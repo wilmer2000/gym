@@ -1,3 +1,4 @@
+import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -10,11 +11,11 @@ import { Section } from '../../../../shared/components/section/section.component
 import { DashboardService } from '../../../dashboard/services/dashboard.service';
 import { TrainingExerciseRow, TrainingSession } from '../../interfaces/training';
 import { TrainingService } from '../../services/training.service';
-import { TrainingItem } from '../training-item/training-item.component';
+import { TrainingStack } from '../training-stack/training-stack.component';
 
 @Component({
   selector: 'app-training',
-  imports: [Container, Button, Section, RouterLink, DatePipe, TrainingItem],
+  imports: [Container, Button, Section, RouterLink, DatePipe, TrainingStack],
   templateUrl: './training.component.html',
   styles: `
     :host {
@@ -53,6 +54,12 @@ export class TrainingPage {
   protected complete(row: TrainingExerciseRow, weight: number | null): void {
     this.training.complete(row.id, weight);
     this.load();
+  }
+
+  protected drop(event: CdkDragDrop<TrainingExerciseRow[]>): void {
+    const row = event.item.data as TrainingExerciseRow;
+
+    this.complete(row, row.weight);
   }
 
   protected finish(): void {
