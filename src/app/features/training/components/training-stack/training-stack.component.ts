@@ -1,11 +1,11 @@
-import { CdkDrag, CdkDragEnd, CdkDragHandle, CdkDropList } from '@angular/cdk/drag-drop';
+import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList } from '@angular/cdk/drag-drop';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { TrainingExerciseRow } from '../../interfaces/training';
 import { TrainingItem } from '../training-item/training-item.component';
 
 // Vertical card stack: the first pending exercise is the front card, the
-// completed ones fan behind it. Pulling the front card far enough only
-// reports the gesture; the page decides what to persist.
+// completed ones fan upward behind it. Dropping the front card only reports
+// the drop; the page decides what to persist.
 @Component({
   selector: 'app-training-stack',
   imports: [CdkDrag, CdkDropList, CdkDragHandle, TrainingItem],
@@ -15,6 +15,7 @@ import { TrainingItem } from '../training-item/training-item.component';
       cdkDropList
       [cdkDropListSortingDisabled]="true"
       [style.paddingBottom.px]="(sorted().length - 1) * 30"
+      (cdkDropListDropped)="dropped.emit($event)"
     >
       @for (row of sorted(); track row.id; let i = $index) {
         <div
@@ -27,14 +28,23 @@ import { TrainingItem } from '../training-item/training-item.component';
             [cdkDragData]="row"
             [cdkDragDisabled]="i > 0 || row.completedAt !== null"
             class="flex flex-col h-full"
-            (cdkDragEnded)="end($event)"
           >
-            <app-training-item
-              cdkDragHandle
-              [row]="row"
-              (begin)="begin.emit(row)"
-              (complete)="complete.emit({ row, weight: $event })"
-            />
+            @if (i === 0 && row.completedAt === null) {
+              <app-training-item
+                class="w-full h-full"
+                cdkDragHandle
+                [row]="row"
+                (begin)="begin.emit(row)"
+                (complete)="complete.emit({ row, weight: $event })"
+              />
+            } @else {
+              <app-training-item
+                class="w-full h-full"
+                [row]="row"
+                (begin)="begin.emit(row)"
+                (complete)="complete.emit({ row, weight: $event })"
+              />
+            }
           </div>
         </div>
       }
@@ -54,7 +64,7 @@ import { TrainingItem } from '../training-item/training-item.component';
       align-self: start;
       border-radius: 1rem;
       background: var(--color-app);
-      transform-origin: bottom center;
+      transform-origin: top center;
       transition: transform 300ms ease;
     }
   `,
@@ -62,27 +72,15 @@ import { TrainingItem } from '../training-item/training-item.component';
 })
 export class TrainingStack {
   readonly rows = input.required<TrainingExerciseRow[]>();
-  readonly dropped = output<CdkDragEnd<TrainingExerciseRow>>();
+  readonly dropped = output<CdkDragDrop<TrainingExerciseRow[]>>();
   readonly begin = output<TrainingExerciseRow>();
   readonly complete = output<{ row: TrainingExerciseRow; weight: number | null }>();
-
-  // The card has to be pulled this far (vertically) before the gesture counts,
-  // so a short accidental drag does not complete the exercise.
-  private static readonly pullDistance = 120;
 
   // Pending first: index 0 is the front card.
   protected readonly sorted = computed(() => [
     ...this.rows().filter((row) => row.completedAt === null),
     ...this.rows().filter((row) => row.completedAt !== null),
   ]);
-
-  protected end(event: CdkDragEnd<TrainingExerciseRow>): void {
-    if (Math.abs(event.distance.y) < TrainingStack.pullDistance) {
-      return;
-    }
-
-    this.dropped.emit(event);
-  }
 
   protected transform(index: number): string {
     return `translateY(${index * 36}px) scale(${1 - index * 0.04})`;
