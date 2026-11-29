@@ -48,7 +48,7 @@ Componente nuevo `features/training/components/training-stack/`:
 
 ```ts
 readonly rows = input.required<TrainingExerciseRow[]>();
-readonly dropped = output<CdkDragDrop<TrainingExerciseRow[]>>();
+readonly dropped = output<CdkDragEnd<TrainingExerciseRow>>();
 readonly begin = output<TrainingExerciseRow>();
 readonly complete = output<{ row: TrainingExerciseRow; weight: number | null }>();
 ```
@@ -74,10 +74,12 @@ transition: transform .25s; }`. El contenedor reserva arriba `(n - 1) * 2.5rem` 
 - **Solo la tarjeta frontal es arrastrable** (`cdkDragDisabled` en el resto).
 - **Asa de arrastre** en la frontal: sin ella, arrastrar dentro del input de peso
   rompería la selección de texto. Es una barra CSS, sin icono nuevo.
-- **Al soltar**: la pila no reordena nada; emite `dropped`. La página hace
-  `complete(row, row.weight)` y `load()`. Al cambiar las filas, el índice de cada tarjeta
-  cambia y la transición CSS anima el abanico: la completada sube al fondo y la siguiente
-  pasa al frente.
+- **Al soltar**: la pila no reordena nada. Se escucha `cdkDragEnded` y se exige un
+  arrastre vertical de al menos 120 px (`event.distance.y`): por debajo, la tarjeta
+  vuelve sola y no pasa nada. Por encima, emite `dropped` con el `CdkDragEnd`. La
+  página hace `complete(row, row.weight)` y `load()`. Al cambiar las filas, el índice
+  de cada tarjeta cambia y la transición CSS anima el abanico: la completada pasa al
+  fondo y la siguiente ocupa el frente.
 - La tarjeta completada **permanece** visible en la pila, marcada por `app-training-item`.
 
 ## Página (`training.component`)
@@ -96,8 +98,10 @@ Se sustituye el `@for` de `app-section title="Ejercicios"` por:
 y se añade el handler:
 
 ```ts
-protected drop(event: CdkDragDrop<TrainingExerciseRow[]>): void {
-  this.complete(event.item.data as TrainingExerciseRow, (event.item.data as TrainingExerciseRow).weight);
+protected drop(event: CdkDragEnd<TrainingExerciseRow>): void {
+  const row = event.source.data as TrainingExerciseRow;
+
+  this.complete(row, row.weight);
 }
 ```
 

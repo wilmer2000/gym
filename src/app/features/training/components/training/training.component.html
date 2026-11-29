@@ -18,14 +18,12 @@
       </div>
     </app-section>
 
-    <app-section title="Ejercicios">
-      <app-training-stack
-        [rows]="rows()"
-        (begin)="begin($event)"
-        (complete)="complete($event.row, $event.weight)"
-        (dropped)="drop($event)"
-      />
-    </app-section>
+    <app-training-stack
+      [rows]="rows()"
+      (begin)="begin($event)"
+      (complete)="complete($event.row, $event.weight)"
+      (dropped)="drop($event)"
+    />
 
     <button type="button" class="btn-secondary" (click)="finish()">Terminar entrenamiento</button>
   } @else {

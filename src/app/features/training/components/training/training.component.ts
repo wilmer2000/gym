@@ -1,4 +1,4 @@
-import { CdkDragDrop } from '@angular/cdk/drag-drop';
+import { CdkDragEnd } from '@angular/cdk/drag-drop';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -56,8 +56,8 @@ export class TrainingPage {
     this.load();
   }
 
-  protected drop(event: CdkDragDrop<TrainingExerciseRow[]>): void {
-    const row = event.item.data as TrainingExerciseRow;
+  protected drop(event: CdkDragEnd<TrainingExerciseRow>): void {
+    const row = event.source.data as TrainingExerciseRow;
 
     this.complete(row, row.weight);
   }

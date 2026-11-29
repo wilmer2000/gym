@@ -9,7 +9,7 @@ import { formatDuration } from '../../utils/duration';
   selector: 'app-training-item',
   imports: [Input, Badge, FormsModule],
   template: `
-    <div class="flex flex-col gap-2 rounded-2xl bg-gray-700/30 p-3">
+    <div class="flex flex-col gap-2 rounded-2xl bg-gray-700/30 p-3 h-full">
       <div class="flex items-center justify-between gap-2">
         <p class="font-medium">{{ row().name }}</p>
         <app-badge [label]="row().sets + ' × ' + row().reps" />
