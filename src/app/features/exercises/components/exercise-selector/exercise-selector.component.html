@@ -6,6 +6,8 @@
     (ngModelChange)="search.set($event)"
   />
 
+  <app-filters [filters]="filters" (selectionChange)="selections.set($event)" />
+
   <div class="card overflow-hidden">
     <div class="overflow-y-auto max-h-80">
       @for (exercise of exercises(); track exercise.id) {

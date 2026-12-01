@@ -25,6 +25,7 @@ export class ModalService {
   private sequence = 0;
 
   modal = computed<ModalState | null>(() => this.stack().at(-1) ?? null);
+  isOpen = computed<boolean>(() => this.stack().length > 0);
   action$: Observable<ModalEvent> = this.actionSubject.asObservable();
   closed$: Observable<number> = this.closedSubject.asObservable();
 
