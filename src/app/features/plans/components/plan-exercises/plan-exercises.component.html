@@ -2,7 +2,8 @@
   @if (rows().length) {
     <app-drag-list [items]="rows()" (itemsChange)="rowsChange.emit($event)">
       <ng-template let-row let-index="index">
-        <div class="flex w-full items-center gap-3 rounded-xl bg-gray-700/30 px-3 py-2">
+        <div class="flex w-full items-center gap-3 rounded-xl bg-gray-700/30 px-3 py-2 relative">
+          <span class="absolute top-2 left-2 bg-gray-800 flex aspect-square size-6 rounded-full items-center justify-center">{{index + 1}}</span>
           <div class="relative size-20 shrink-0 overflow-hidden rounded-xl">
             <img
               class="object-cover"

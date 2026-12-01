@@ -13,7 +13,7 @@ import {
   imports: [CdkDrag, CdkDropList, NgTemplateOutlet],
   template: `
     <div
-      class="max-h-80 overflow-y-auto flex flex-col gap-2"
+      class="flex flex-col gap-2"
       cdkDropList
       (cdkDropListDropped)="drop($event)"
     >
