@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { trainingActiveGuard } from './guards/training-active.guard';
 
 export const trainingRoutes: Routes = [
   {
@@ -6,6 +7,7 @@ export const trainingRoutes: Routes = [
     children: [
       {
         path: '',
+        canDeactivate: [trainingActiveGuard],
         loadComponent: () =>
           import('./components/training/training.component').then((m) => m.TrainingPage),
       },

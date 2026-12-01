@@ -35,11 +35,11 @@
 }
 
 @utility glass {
-  @apply bg-gray-700/30 backdrop-blur-md border border-gray-800 shadow-lg;
+  @apply bg-neutral-700/30 backdrop-blur-md border border-neutral-800 shadow-lg;
 }
 
 @utility card {
-  @apply glass rounded-4xl;
+  @apply bg-neutral-800 rounded-4xl;
 
   .card-body {
     @apply p-4;
@@ -75,7 +75,7 @@ button {
   /* Estilos base: Por defecto, todos los botones usan el color primario (Verde) */
   @apply w-full px-4 py-3 leading-tight bg-primary text-zinc-900 rounded-2xl prevent-selection font-medium;
   @apply transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer;
-  @apply disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none;
+  @apply disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none disabled:bg-neutral-700;
 
   /* Estados por defecto (Primary) */
   &:hover {
@@ -119,7 +119,7 @@ button {
 .cdk-drag-preview {
   border-radius: 0.75rem;
   padding: 1rem 1rem 1rem 0.6rem;
-  background-color: var(--color-gray-700);
+  background-color: var(--color-neutral-700);
   overflow: hidden;
 }
 
@@ -128,8 +128,8 @@ button {
 }
 
 .cdk-drag-placeholder {
-  background-color: var(--color-gray-700);
-  border: 1px dashed var(--color-gray-500);
+  background-color: var(--color-neutral-700);
+  border: 1px dashed var(--color-neutral-500);
   border-radius: 0.75rem;
 }
 

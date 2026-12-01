@@ -5,7 +5,7 @@ import { PlanRepository } from '../../plans/repositories/plan.repository';
 import { MeasurementRepository } from '../../profile/repositories/measurement.repository';
 import {
   TrainingExerciseRow,
-  TrainingProgress,
+  TrainingPreview,
   TrainingSession,
   TrainingSummary,
 } from '../interfaces/training';
@@ -26,6 +26,28 @@ export class TrainingService {
 
   current(): TrainingSession | null {
     return this.sessions.findActive();
+  }
+
+  // Readonly summary of a plan before starting: its exercises in plan order.
+  preview(planId: number): TrainingPreview | null {
+    const plan = this.plans.findById(String(planId));
+
+    if (!plan) {
+      return null;
+    }
+
+    const names = this.catalogNames();
+
+    return {
+      planId: plan.id,
+      planName: plan.name,
+      exercises: this.planExercises.listByPlan(plan.id).map((exercise) => ({
+        exerciseId: exercise.exerciseId,
+        name: names.get(exercise.exerciseId) ?? exercise.exerciseId,
+        sets: exercise.sets,
+        reps: exercise.reps,
+      })),
+    };
   }
 
   // One session at a time: if one is running, that is the one returned.
@@ -51,7 +73,7 @@ export class TrainingService {
   }
 
   rows(sessionId: number): TrainingExerciseRow[] {
-    const names = new Map(this.catalog.listAll().map((exercise) => [exercise.id, exercise.name]));
+    const names = this.catalogNames();
 
     return this.exercises.listBySession(sessionId).map((exercise) => ({
       ...exercise,
@@ -60,16 +82,17 @@ export class TrainingService {
     }));
   }
 
-  begin(id: number): void {
-    this.exercises.begin(id);
-  }
-
   complete(id: number, weight: number | null): void {
     this.exercises.complete(id, weight);
   }
 
   finish(sessionId: number): void {
     this.sessions.finish(sessionId);
+  }
+
+  // Cancel rollback and history delete: the exercise rows go with the session.
+  remove(sessionId: number): void {
+    this.sessions.remove(String(sessionId));
   }
 
   history(): TrainingSummary[] {
@@ -91,32 +114,7 @@ export class TrainingService {
       });
   }
 
-  // Completed weights per exercise over time, oldest first, for the line charts.
-  progress(): TrainingProgress[] {
-    const names = new Map(this.catalog.listAll().map((exercise) => [exercise.id, exercise.name]));
-    const byExercise = new Map<string, TrainingProgress>();
-
-    for (const row of this.exercises.findAll('completed_at ASC')) {
-      if (row.completedAt === null || row.weight === null) {
-        continue;
-      }
-
-      const entry = byExercise.get(row.exerciseId) ?? {
-        exerciseId: row.exerciseId,
-        name: names.get(row.exerciseId) ?? row.exerciseId,
-        points: [],
-      };
-
-      entry.points.push({
-        label: new Date(row.completedAt).toLocaleDateString('es-ES', {
-          day: '2-digit',
-          month: '2-digit',
-        }),
-        value: row.weight,
-      });
-      byExercise.set(row.exerciseId, entry);
-    }
-
-    return [...byExercise.values()].filter((entry) => entry.points.length > 1);
+  private catalogNames(): Map<string, string> {
+    return new Map(this.catalog.listAll().map((exercise) => [exercise.id, exercise.name]));
   }
 }

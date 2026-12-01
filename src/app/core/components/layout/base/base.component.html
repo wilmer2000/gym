@@ -1,6 +1,10 @@
 <div class="flex flex-col relative min-h-screen">
-  <div class="h-full relative px-4 pt-4 pb-22 grow">
-    <router-outlet />
+  <div class="h-full relative grow flex w-full" [class]="layout.menuHidden() ? 'p-4' : 'px-4 pt-4 pb-22'">
+    <div class="grow">
+      <router-outlet />
+    </div>
   </div>
-  <app-menu class="fixed bottom-0 left-0 w-full z-10 p-4" />
+  @if (!layout.menuHidden()) {
+    <app-menu class="fixed bottom-0 left-0 w-full z-10 p-4" />
+  }
 </div>

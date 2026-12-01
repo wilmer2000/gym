@@ -20,6 +20,7 @@ import {
   hugeStopWatch,
   hugeClock05,
   hugeTimer02,
+  hugeCancel01,
 } from '@ng-icons/huge-icons';
 
 export function initIcons(): Record<string, string> {
@@ -45,5 +46,6 @@ export function initIcons(): Record<string, string> {
     hugeClock05,
     hugeTimer02,
     hugeStopWatch,
+    hugeCancel01,
   };
 }

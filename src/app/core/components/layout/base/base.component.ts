@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { LayoutService } from '../../../services/layout.service';
 import { Menu } from '../menu/menu.component';
 
 @Component({
@@ -14,4 +15,6 @@ import { Menu } from '../menu/menu.component';
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Base {}
+export class Base {
+  protected readonly layout = inject(LayoutService);
+}

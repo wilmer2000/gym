@@ -1,31 +1,73 @@
-<app-container title="Entrenamiento">
+<app-container [title]="title()">
   <div header>
-    <app-button
-      [iconButton]="true"
-      [icon]="'hugeClock05'"
-      routerLink="/training/history"
-      aria-label="Historial"
-    />
+    @if (session()) {
+      <app-button
+        [iconButton]="true"
+        [icon]="'hugeCancel01'"
+        aria-label="Cancelar entrenamiento"
+        (removed)="askCancel()"
+      />
+    } @else if (!preview()) {
+      <app-button
+        [iconButton]="true"
+        [icon]="'hugeClock05'"
+        routerLink="/training/history"
+        aria-label="Historial"
+      />
+    }
   </div>
 
-  @if (session(); as session) {
-    <app-section [title]="session.planName">
-      <div class="flex items-center justify-between gap-2 text-sm">
-        <span>Inicio: {{ session.startedAt | date: 'HH:mm' }}</span>
-        @if (session.bodyWeight !== null) {
-          <span>Peso corporal: {{ session.bodyWeight }} kg</span>
-        }
+  @if (session()) {
+    <div class="flex flex-col gap-4 w-full h-full">
+      <div class="grid grid-cols-2 items-center justify-between gap-4">
+        <div class="card">
+          <div class="card-body flex flex-col gap-2">
+            <p class="text-sm text-gray-500">Tiempo</p>
+            <p class="text-3xl font-medium tabular-nums">{{ clock() }}</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body flex flex-col gap-2">
+            <p class="text-sm text-gray-500">Completados</p>
+            <p class="text-3xl font-medium tabular-nums">{{ completed() }}/{{ rows().length }}</p>
+          </div>
+        </div>
       </div>
-    </app-section>
+      <app-training-stack class="grow" [rows]="rows()" (complete)="complete($event)" />
+      <button type="button" (click)="finish()">Terminar entrenamiento</button>
+    </div>
+  } @else if (preview(); as preview) {
+    <div class="flex flex-col gap-4 w-full h-full">
+      <app-section [title]="preview.planName">
+        <p class="text-sm text-gray-500">
+          {{ preview.exercises.length }} ejercicio{{ preview.exercises.length === 1 ? '' : 's' }}
+        </p>
+      </app-section>
+      <app-section title="Ejercicios">
+        @for (exercise of preview.exercises; track $index) {
+          <div class="flex items-center gap-3">
+            <div class="relative size-20 shrink-0 overflow-hidden rounded-xl">
+              <img
+                class="h-full w-full object-cover"
+                [src]="image(exercise.exerciseId)"
+                [alt]="exercise.name"
+              />
+            </div>
 
-    <app-training-stack
-      [rows]="rows()"
-      (begin)="begin($event)"
-      (complete)="complete($event.row, $event.weight)"
-      (dropped)="drop($event)"
-    />
-
-    <button type="button" class="btn-secondary" (click)="finish()">Terminar entrenamiento</button>
+            <span class="min-w-0 flex-1">
+              <span class="block truncate text-sm">{{ exercise.name }}</span>
+              <span class="block text-xs text-gray-400">
+                {{ exercise.sets }} × {{ exercise.reps }}
+              </span>
+            </span>
+          </div>
+        }
+      </app-section>
+    </div>
+    <div class="flex gap-2">
+      <button type="button" class="btn-secondary" (click)="cancelPreview()">Cancelar</button>
+      <button type="button" (click)="start()">Iniciar</button>
+    </div>
   } @else {
     <app-section title="Planes de hoy">
       @if (today().length) {
@@ -38,8 +80,8 @@
                   {{ row.exercises }} ejercicio{{ row.exercises === 1 ? '' : 's' }}
                 </p>
               </div>
-              <button type="button" class="w-auto px-6" (click)="start(row.plan.id)">
-                Empezar
+              <button type="button" class="w-auto px-6" (click)="select(row.plan.id)">
+                Iniciar
               </button>
             </div>
           }

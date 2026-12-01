@@ -59,13 +59,6 @@ export class TrainingExerciseRepository extends RepositoryBase<TrainingExercise>
     });
   }
 
-  begin(id: number): void {
-    this.sqlite.run(`UPDATE ${this.table} SET started_at = COALESCE(started_at, ?) WHERE id = ?;`, [
-      Date.now(),
-      id,
-    ]);
-  }
-
   complete(id: number, weight: number | null): void {
     const now = Date.now();
 

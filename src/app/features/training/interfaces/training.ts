@@ -36,10 +36,17 @@ export interface TrainingSummary {
   duration: number;
 }
 
-export interface TrainingProgress {
+export interface TrainingPreviewExercise {
   exerciseId: string;
   name: string;
-  points: { label: string; value: number }[];
+  sets: number;
+  reps: number;
+}
+
+export interface TrainingPreview {
+  planId: number;
+  planName: string;
+  exercises: TrainingPreviewExercise[];
 }
 
 // The plan rows copied into a new session.

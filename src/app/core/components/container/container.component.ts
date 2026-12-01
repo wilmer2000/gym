@@ -4,7 +4,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 @Component({
   selector: 'app-container',
   template: `
-    <section class="flex flex-col gap-8 w-full">
+    <section class="flex flex-col gap-8 w-full h-full">
       <div class="flex gap-2 justify-between items-center min-h-10">
         <div class="flex flex-col">
           @if (title() || subtitle()) {
@@ -23,6 +23,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     :host {
       display: block;
       width: 100%;
+      height: 100%;
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

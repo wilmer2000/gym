@@ -1,0 +1,48 @@
+<div class="stack" [style.paddingBottom.px]="offset()">
+  @for (row of pending(); track row.id; let i = $index; let first = $first) {
+    <div
+      class="card"
+      [style]="transform(i)"
+      [style.zIndex]="pending().length - i"
+      [attr.inert]="i > 0 ? '' : null"
+    >
+      <div class="card-body flex flex-col gap-2">
+        <h1 class="font-medium">{{ row.name }}</h1>
+        <div class="aspect-square rounded-2xl bg-gray-700/30 p-3">
+          <img [src]="image(row.exerciseId)" [alt]="row.name" />
+        </div>
+        <div class="flex flex-col gap-4">
+          <div class="flex justify-between items-center gap-2">
+            <p class="text-sm text-gray-500">
+              Último peso: {{ row.lastWeight === null ? '—' : row.lastWeight + ' kg' }}
+            </p>
+            <app-badge [label]="row.sets + ' × ' + row.reps" />
+          </div>
+          <div class="flex justify-between items-center gap-2">
+            <app-input
+              [id]="'training-weight-' + row.id"
+              label="Peso (kg)"
+              type="number"
+              min="0"
+              inputmode="decimal"
+              [disabled]="!first"
+              [ngModel]="weight()"
+              (ngModelChange)="weight.set($event)"
+            />
+            <button type="button" [disabled]="invalid() || !first" (click)="submit()">Siguiente</button>
+          </div>
+        </div>
+
+        @if (first && invalid()) {
+          <p class="text-xs text-gray-500">Ingresá el peso para continuar.</p>
+        }
+      </div>
+    </div>
+  } @empty {
+    <div class="card">
+      <div class="card-body text-center text-sm text-gray-500">
+        Todos los ejercicios completados.
+      </div>
+    </div>
+  }
+</div>

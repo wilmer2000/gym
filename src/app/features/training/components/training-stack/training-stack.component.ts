@@ -1,55 +1,23 @@
-import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList } from '@angular/cdk/drag-drop';
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  linkedSignal,
+  output,
+} from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Input } from '../../../../core/modules/form/components/input/input.component';
+import { Badge } from '../../../../shared/components/badge/badge.component';
+import { exerciseImage } from '../../../exercises/constants/exercises.constant';
 import { TrainingExerciseRow } from '../../interfaces/training';
-import { TrainingItem } from '../training-item/training-item.component';
 
-// Vertical card stack: the first pending exercise is the front card, the
-// completed ones fan upward behind it. Dropping the front card only reports
-// the drop; the page decides what to persist.
+// One card per exercise: the first pending one is the front card and the rest
+// peek out behind it. Advancing is the Siguiente button, not a gesture.
 @Component({
   selector: 'app-training-stack',
-  imports: [CdkDrag, CdkDropList, CdkDragHandle, TrainingItem],
-  template: `
-    <div
-      class="stack"
-      cdkDropList
-      [cdkDropListSortingDisabled]="true"
-      [style.paddingBottom.px]="(sorted().length - 1) * 30"
-      (cdkDropListDropped)="dropped.emit($event)"
-    >
-      @for (row of sorted(); track row.id; let i = $index) {
-        <div
-          class="card h-100"
-          [style.transform]="transform(i)"
-          [style.zIndex]="sorted().length - i"
-        >
-          <div
-            cdkDrag
-            [cdkDragData]="row"
-            [cdkDragDisabled]="i > 0 || row.completedAt !== null"
-            class="flex flex-col h-full"
-          >
-            @if (i === 0 && row.completedAt === null) {
-              <app-training-item
-                class="w-full h-full"
-                cdkDragHandle
-                [row]="row"
-                (begin)="begin.emit(row)"
-                (complete)="complete.emit({ row, weight: $event })"
-              />
-            } @else {
-              <app-training-item
-                class="w-full h-full"
-                [row]="row"
-                (begin)="begin.emit(row)"
-                (complete)="complete.emit({ row, weight: $event })"
-              />
-            }
-          </div>
-        </div>
-      }
-    </div>
-  `,
+  imports: [Input, Badge, FormsModule],
+  templateUrl: './training-stack.component.html',
   styles: `
     :host {
       display: block;
@@ -62,8 +30,6 @@ import { TrainingItem } from '../training-item/training-item.component';
     .card {
       grid-area: 1 / 1;
       align-self: start;
-      border-radius: 1rem;
-      background: var(--color-app);
       transform-origin: top center;
       transition: transform 300ms ease;
     }
@@ -72,17 +38,55 @@ import { TrainingItem } from '../training-item/training-item.component';
 })
 export class TrainingStack {
   readonly rows = input.required<TrainingExerciseRow[]>();
-  readonly dropped = output<CdkDragDrop<TrainingExerciseRow[]>>();
-  readonly begin = output<TrainingExerciseRow>();
-  readonly complete = output<{ row: TrainingExerciseRow; weight: number | null }>();
+  readonly complete = output<number>();
 
-  // Pending first: index 0 is the front card.
-  protected readonly sorted = computed(() => [
-    ...this.rows().filter((row) => row.completedAt === null),
-    ...this.rows().filter((row) => row.completedAt !== null),
-  ]);
+  // Only what is left: index 0 is the front card.
+  protected readonly pending = computed(() =>
+    this.rows().filter((row) => row.completedAt === null),
+  );
 
-  protected transform(index: number): string {
-    return `translateY(${index * 36}px) scale(${1 - index * 0.04})`;
+  protected readonly front = computed(() => this.pending()[0] ?? null);
+
+  // Keyed on the front row so the next card starts with its own last weight.
+  protected readonly weight = linkedSignal({
+    source: () => this.front()?.id,
+    computation: () => {
+      const last = this.front()?.lastWeight;
+
+      return last === null || last === undefined ? '' : String(last);
+    },
+  });
+
+  protected readonly invalid = computed(() => {
+    const raw = this.weight().trim();
+    const value = Number(raw);
+
+    return raw === '' || !Number.isFinite(value) || value < 0;
+  });
+
+  protected readonly offset = computed(
+    () => Math.min(Math.max(this.pending().length - 1, 0), 3) * 36,
+  );
+
+  protected image(id: string): string {
+    return exerciseImage(id);
+  }
+
+  protected transform(index: number): Record<string, string> {
+    const depth = Math.min(index, 4);
+
+    return {
+      transform: `translateY(${depth * 36}px) scale(${1 - depth * 0.03})`,
+      filter: `blur(${depth * 0.8}px)`,
+      opacity: String(1 - depth * 0.22),
+    };
+  }
+
+  protected submit(): void {
+    if (this.invalid()) {
+      return;
+    }
+
+    this.complete.emit(Number(this.weight()));
   }
 }
