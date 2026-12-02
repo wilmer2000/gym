@@ -6,9 +6,9 @@ import { InstallService } from '../../services/install.service';
   selector: 'app-landing',
   imports: [RouterLink],
   template: `
-    <main class="flex min-h-screen flex-col items-center justify-center gap-10 p-8 text-center">
+    <main class="flex min-h-svh flex-col items-center justify-center gap-10 p-8 text-center">
       <div class="flex flex-col gap-3">
-        <h1 class="text-4xl">Gym</h1>
+        <h1 class="text-4xl">GymPlan</h1>
         <p class="max-w-sm text-neutral-400">
           Tus planes, tus entrenamientos y tu progreso. Instalá la app para abrirla desde tu
           pantalla de inicio.
