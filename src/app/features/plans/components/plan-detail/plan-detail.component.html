@@ -3,7 +3,7 @@
     <app-button
       [iconButton]="true"
       [icon]="'hugeArrowLeft01'"
-      routerLink="/plans"
+      routerLink="/app/plans"
       aria-label="Volver"
     />
   </div>
@@ -18,16 +18,16 @@
     </app-section>
 
     <div class="flex gap-2">
-      <button type="button" [routerLink]="['/training']" [queryParams]="{ plan: item.plan.id }">
+      <button type="button" [routerLink]="['/app/training']" [queryParams]="{ plan: item.plan.id }">
         Entrenar
       </button>
-      <button type="button" [routerLink]="['/plans', item.plan.id, 'edit']">Editar</button>
+      <button type="button" [routerLink]="['/app/plans', item.plan.id, 'edit']">Editar</button>
       <button type="button" (click)="remove()">Eliminar</button>
     </div>
   } @else {
     <div>
       <p>No se encontró el plan.</p>
-      <a routerLink="/plans">Volver al listado</a>
+      <a routerLink="/app/plans">Volver al listado</a>
     </div>
   }
 </app-container>

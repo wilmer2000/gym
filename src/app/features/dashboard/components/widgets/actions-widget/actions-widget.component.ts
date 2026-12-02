@@ -9,7 +9,7 @@ import { Button } from '../../../../../core/modules/form/components/button/butto
   template: `
     <app-section [title]="'Acciones rapidas'">
       <div class="grid grid-cols-2 gap-2">
-        <app-button [label]="'Nuevo plan'" routerLink="/plans/new" />
+        <app-button [label]="'Nuevo plan'" routerLink="/app/plans/new" />
       </div>
     </app-section>
   `,

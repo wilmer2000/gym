@@ -117,7 +117,7 @@ export class TrainingPage {
     this.session.set(null);
     this.rows.set([]);
     this.layout.menuHidden.set(false);
-    void this.router.navigate(['/training/history']);
+    void this.router.navigate(['/app/training/history']);
   }
 
   protected askCancel(): void {

@@ -3,7 +3,7 @@
     <app-button
       [iconButton]="true"
       [icon]="'hugePlusSign'"
-      routerLink="/plans/new"
+      routerLink="/app/plans/new"
       aria-label="Volver"
     />
   </div>
@@ -34,7 +34,7 @@
               [row]="row"
               (changed)="load()"
               [readonly]="true"
-              [routerLink]="['/plans', row.plan.id]"
+              [routerLink]="['/app/plans', row.plan.id]"
             />
           }
         </div>

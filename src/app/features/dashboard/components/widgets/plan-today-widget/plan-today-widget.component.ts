@@ -12,7 +12,7 @@ import { RouterLink } from '@angular/router';
     <app-section [title]="'Hoy'">
       @if (rows().length) {
         @for (row of rows(); track row.plan.id) {
-          <app-plan-item [row]="row" [readonly]="true" [routerLink]="['/training']" />
+          <app-plan-item [row]="row" [readonly]="true" [routerLink]="['/app/training']" />
         }
       } @else {
         <p class="text-sm text-gray-600 text-center">No hay planes activo para hoy</p>

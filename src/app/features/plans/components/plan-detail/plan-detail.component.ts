@@ -73,7 +73,7 @@ export class PlanDetailPage {
       )
       .subscribe(() => {
         this.plans.remove(String(plan.id));
-        void this.router.navigate(['/plans']);
+        void this.router.navigate(['/app/plans']);
       });
   }
 

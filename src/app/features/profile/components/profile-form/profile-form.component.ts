@@ -140,7 +140,7 @@ export class ProfileFormPage {
       targetProtein: Math.round(this.targetProteinValue() ?? 0),
     });
 
-    void this.router.navigate(['/profile']);
+    void this.router.navigate(['/app/profile']);
   }
 
   private numeric(value: string): number | null {

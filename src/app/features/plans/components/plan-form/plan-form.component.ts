@@ -70,7 +70,7 @@ export class PlanFormPage {
     const plan = this.plans.findById(String(this.planId));
 
     if (!plan) {
-      void this.router.navigate(['/plans']);
+      void this.router.navigate(['/app/plans']);
 
       return;
     }
@@ -119,6 +119,6 @@ export class PlanFormPage {
 
     const id = this.plans.savePlan(input);
 
-    void this.router.navigate(['/plans', id]);
+    void this.router.navigate(['/app/plans', id]);
   }
 }
