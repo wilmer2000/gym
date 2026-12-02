@@ -1,0 +1,177 @@
+<div class="mx-auto flex min-h-screen w-full max-w-md flex-col gap-8 p-4">
+  <header class="flex items-center justify-between gap-4">
+    <div class="flex gap-1.5">
+      @for (index of steps; track index) {
+        <span
+          class="h-1.5 w-6 rounded-full"
+          [class]="index <= step() ? 'bg-primary' : 'bg-neutral-700'"
+        ></span>
+      }
+    </div>
+    @if (step() < steps.length - 1) {
+      <button
+        type="button"
+        class="w-auto bg-transparent p-0 text-sm text-gray-400"
+        (click)="skip()"
+      >
+        Saltar
+      </button>
+    }
+  </header>
+
+  <main class="flex grow flex-col justify-center gap-6">
+    @switch (step()) {
+      @case (0) {
+        <div class="flex flex-col gap-4">
+          <h1 class="text-4xl">Bienvenido a GymPlan</h1>
+          <p class="text-lg text-gray-400">
+            Planificá tus entrenamientos, seguí tus planes y medí tu progreso en un solo lugar.
+            Empecemos con tus datos básicos.
+          </p>
+        </div>
+      }
+
+      @case (1) {
+        <div class="flex flex-col gap-4">
+          <h2>Datos personales</h2>
+          <app-input
+            id="onboarding-name"
+            name="onboarding-name"
+            label="Nombre"
+            [invalid]="name().trim() === ''"
+            [ngModel]="name()"
+            (ngModelChange)="name.set($event)"
+          />
+          <app-input
+            id="onboarding-surname"
+            name="onboarding-surname"
+            label="Apellido"
+            [invalid]="surname().trim() === ''"
+            [ngModel]="surname()"
+            (ngModelChange)="surname.set($event)"
+          />
+          <app-input
+            id="onboarding-birth-date"
+            name="onboarding-birth-date"
+            label="Fecha de nacimiento"
+            type="date"
+            [invalid]="birthDate() === ''"
+            [ngModel]="birthDate()"
+            (ngModelChange)="birthDate.set($event)"
+          />
+          <app-selector
+            id="onboarding-sex"
+            name="onboarding-sex"
+            label="Sexo"
+            [options]="sexOptions"
+            [ngModel]="sex()"
+            (ngModelChange)="sex.set($event)"
+          />
+        </div>
+      }
+
+      @case (2) {
+        <div class="flex flex-col gap-4">
+          <h2>Tu cuerpo</h2>
+          <app-input
+            id="onboarding-height"
+            name="onboarding-height"
+            label="Altura (cm)"
+            type="number"
+            min="1"
+            max="300"
+            [invalid]="heightInvalid()"
+            [ngModel]="height()"
+            (ngModelChange)="height.set($event)"
+          />
+          <app-input
+            id="onboarding-weight"
+            name="onboarding-weight"
+            label="Peso (kg)"
+            inputmode="decimal"
+            [invalid]="weightInvalid()"
+            [ngModel]="weight()"
+            (ngModelChange)="weight.set($event)"
+          />
+        </div>
+      }
+
+      @case (3) {
+        <div class="flex flex-col gap-4">
+          <h2>Tu objetivo</h2>
+          @for (item of goals; track item.id) {
+            <label
+              class="card cursor-pointer"
+              [class.ring-2]="goal() === item.id"
+              [class.ring-primary]="goal() === item.id"
+            >
+              <div class="card-body flex items-center gap-3">
+                <input
+                  class="sr-only"
+                  type="radio"
+                  name="onboarding-goal"
+                  [value]="item.id"
+                  [checked]="goal() === item.id"
+                  (change)="goal.set(item.id)"
+                />
+                <span class="flex grow flex-col">
+                  <span class="font-medium">{{ item.label }}</span>
+                  <span class="text-sm text-gray-400">{{ item.description }}</span>
+                </span>
+                <ng-icon
+                  name="hugeCheckmarkCircle01"
+                  class="text-2xl"
+                  [class]="goal() === item.id ? 'text-primary' : 'text-neutral-600'"
+                />
+              </div>
+            </label>
+          }
+        </div>
+      }
+
+      @case (4) {
+        <div class="flex flex-col gap-4">
+          <h2>¡Listo!</h2>
+          <p class="text-gray-400">Estos son los datos que guardamos.</p>
+          <div class="card">
+            <div class="card-body flex flex-col gap-3">
+              <div class="flex justify-between gap-4">
+                <span class="text-gray-400">Nombre</span>
+                <span>{{ name().trim() }} {{ surname().trim() }}</span>
+              </div>
+              <div class="flex justify-between gap-4">
+                <span class="text-gray-400">Fecha de nacimiento</span>
+                <span>{{ birthDateLabel() }}</span>
+              </div>
+              <div class="flex justify-between gap-4">
+                <span class="text-gray-400">Sexo</span>
+                <span>{{ sexLabels[sex()] }}</span>
+              </div>
+              <div class="flex justify-between gap-4">
+                <span class="text-gray-400">Altura</span>
+                <span>{{ heightValue() }} cm</span>
+              </div>
+              <div class="flex justify-between gap-4">
+                <span class="text-gray-400">Peso</span>
+                <span>{{ weightValue() }} kg</span>
+              </div>
+              <div class="flex justify-between gap-4">
+                <span class="text-gray-400">Objetivo</span>
+                <span>{{ goalLabels[goal()] }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    }
+  </main>
+
+  <footer class="flex flex-col gap-3">
+    @if (step() > 0) {
+      <button type="button" class="bg-neutral-700" (click)="back()">Atrás</button>
+    }
+    <button type="button" [disabled]="!canContinue()" (click)="next()">
+      {{ step() === 0 ? 'Comenzamos' : step() === steps.length - 1 ? 'Continuar' : 'Siguiente' }}
+    </button>
+  </footer>
+</div>

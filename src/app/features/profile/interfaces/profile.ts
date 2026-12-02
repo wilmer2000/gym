@@ -19,6 +19,16 @@ export interface Profile {
   targetProtein: number | null;
 }
 
+export interface OnboardingInput {
+  name: string;
+  surname: string;
+  birthDate: string;
+  sex: ProfileSex;
+  height: number;
+  weight: number;
+  goal: ProfileGoal;
+}
+
 export interface Measurement {
   id: number;
   profileId: number;

@@ -21,6 +21,7 @@ import {
   hugeClock05,
   hugeTimer02,
   hugeCancel01,
+  hugeCheckmarkCircle01,
 } from '@ng-icons/huge-icons';
 
 export function initIcons(): Record<string, string> {
@@ -47,5 +48,6 @@ export function initIcons(): Record<string, string> {
     hugeTimer02,
     hugeStopWatch,
     hugeCancel01,
+    hugeCheckmarkCircle01,
   };
 }
