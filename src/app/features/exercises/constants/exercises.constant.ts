@@ -1,19 +1,28 @@
+import { ExerciseType, getAssetUrl } from '@bryllim/workout-guide';
 import { Option } from '../../../core/modules/form/interfaces/option';
-import { Equipment, ExerciseType, Muscle } from '../interfaces/exercise';
 
-export const MuscleTranslations: Record<Muscle, string> = {
+// Values are the strings the library uses in `primaryMuscle` / `equipment`.
+export const MuscleTranslations: Record<string, string> = {
+  Adductors: 'Aductores',
   Back: 'Espalda',
-  Chest: 'Pecho',
-  Shoulders: 'Hombros',
   Biceps: 'Bíceps',
-  Triceps: 'Tríceps',
-  Core: 'Zona Media',
-  Quadriceps: 'Cuádriceps',
-  Hamstrings: 'Isquios',
-  Glutes: 'Glúteos',
   Calves: 'Gemelos',
+  Chest: 'Pecho',
+  Core: 'Zona Media',
   Forearms: 'Antebrazos',
-  'Hip Flexors': 'Flexores de cadera',
+  Glutes: 'Glúteos',
+  Hamstrings: 'Isquios',
+  Hips: 'Caderas',
+  Lats: 'Dorsales',
+  Legs: 'Piernas',
+  'Lower Back': 'Lumbar',
+  Mobility: 'Movilidad',
+  'Posterior Chain': 'Cadena Posterior',
+  Quads: 'Cuádriceps',
+  'Rear Delts': 'Cabeza Posterior',
+  Shoulders: 'Hombros',
+  Triceps: 'Tríceps',
+  'Upper Back': 'Espalda Alta',
 };
 
 export const ExerciseTypeTranslations: Record<ExerciseType, string> = {
@@ -32,44 +41,48 @@ export const ExerciseTypeIcons: Record<ExerciseType, string> = {
   assisted_bodyweight: 'hugeEquipmentChestPress',
 };
 
-export const EquipmentTranslations: Record<Equipment, string> = {
+export const EquipmentTranslations: Record<string, string> = {
   Barbell: 'Barra',
-  Dumbbell: 'Mancuerna',
-  Machine: 'Máquina',
-  Cable: 'Polea',
+  Bench: 'Banco',
   Bodyweight: 'Peso Corporal',
+  Box: 'Cajón',
+  Cable: 'Polea',
+  Cardio: 'Cardio',
+  Chair: 'Silla',
+  Doorway: 'Marco de puerta',
+  Dumbbell: 'Mancuerna',
   Kettlebell: 'Pesa Rusa',
-  Band: 'Banda Elástica',
-  Other: 'Otro',
+  Machine: 'Máquina',
+  Plate: 'Disco',
+  'Pull-up Bar': 'Barra de dominadas',
+  'Resistance Band': 'Banda Elástica',
+  'Stability Ball': 'Balón de estabilidad',
+  Towel: 'Toalla',
+  Wall: 'Pared',
 };
 
-export const EquipmentIcons: Record<Equipment, string> = {
+export const EquipmentIcons: Record<string, string> = {
   Barbell: 'hugeEquipmentGym03',
   Dumbbell: 'hugeDumbbell02',
   Machine: 'hugeEquipmentChestPress',
   Cable: 'hugeEquipmentWeightlifting',
   Bodyweight: 'hugeBodyPartMuscle',
   Kettlebell: 'hugeKettlebell',
-  Band: 'hugeSkippingRope',
-  Other: 'hugeWorkoutStretching',
+  'Resistance Band': 'hugeSkippingRope',
 };
 
-export const MUSCLE_OPTIONS: Option[] = (Object.keys(MuscleTranslations) as Muscle[]).map((k) => ({
-  id: k,
-  label: MuscleTranslations[k],
-}));
+export const MUSCLE_OPTIONS: Option[] = Object.keys(MuscleTranslations)
+  .map((id) => ({ id, label: MuscleTranslations[id] }))
+  .sort((a, b) => a.label.localeCompare(b.label));
 
 export const EXERCISE_OPTIONS: Option[] = (
   Object.keys(ExerciseTypeTranslations) as ExerciseType[]
-).map((k) => ({ id: k, label: ExerciseTypeTranslations[k] }));
+).map((id) => ({ id, label: ExerciseTypeTranslations[id] }));
 
-export const EQUIPMENT_OPTIONS: Option[] = (Object.keys(EquipmentTranslations) as Equipment[]).map(
-  (k) => ({ id: k, label: EquipmentTranslations[k] }),
-);
+export const EQUIPMENT_OPTIONS: Option[] = Object.keys(EquipmentTranslations)
+  .map((id) => ({ id, label: EquipmentTranslations[id] }))
+  .sort((a, b) => a.label.localeCompare(b.label));
 
-// The library has no high-pulley fly, so this one shares its generic cable fly frame.
-const IMAGE_SLUGS: Record<string, string> = { 'high-cable-fly': 'cable-fly' };
-
-export function exerciseImage(id: string, frame: 1 | 2 | 3 = 1): string {
-  return `assets/${IMAGE_SLUGS[id] ?? id}/frame-${frame}.png`;
+export function exerciseImage(id: string): string {
+  return getAssetUrl(id, 1, { baseUrl: document.baseURI }) ?? '';
 }

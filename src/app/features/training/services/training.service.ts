@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { ExerciseRepository } from '../../exercises/repositories/exercise.repository';
+import { ExercisesService } from '../../exercises/services/exercises.service';
 import { PlanExerciseRepository } from '../../plans/repositories/plan-exercise.repository';
 import { PlanRepository } from '../../plans/repositories/plan.repository';
 import { MeasurementRepository } from '../../profile/repositories/measurement.repository';
@@ -19,7 +19,7 @@ export class TrainingService {
   private readonly exercises = inject(TrainingExerciseRepository);
   private readonly plans = inject(PlanRepository);
   private readonly planExercises = inject(PlanExerciseRepository);
-  private readonly catalog = inject(ExerciseRepository);
+  private readonly catalog = inject(ExercisesService);
   private readonly measurements = inject(MeasurementRepository);
 
   readonly profileId = 1;
@@ -115,6 +115,6 @@ export class TrainingService {
   }
 
   private catalogNames(): Map<string, string> {
-    return new Map(this.catalog.listAll().map((exercise) => [exercise.id, exercise.name]));
+    return new Map(this.catalog.list.map((exercise) => [exercise.id, exercise.name]));
   }
 }

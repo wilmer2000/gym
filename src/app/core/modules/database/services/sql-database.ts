@@ -173,6 +173,11 @@ export abstract class SqlDatabase {
     await this.deleteBinary(this.dbKey);
   }
 
+  // Removes a persisted binary whose DB is no longer managed by this app.
+  async deleteStored(key: string): Promise<void> {
+    await this.deleteBinary(key);
+  }
+
   private async flush(): Promise<void> {
     if (!this.db) {
       return;

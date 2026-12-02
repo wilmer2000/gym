@@ -16,7 +16,9 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
         </div>
         <ng-content select="[header]" />
       </div>
-      <ng-content />
+      <div class="flex flex-col gap-4">
+        <ng-content />
+      </div>
     </section>
   `,
   styles: `

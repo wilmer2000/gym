@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Database } from 'sql.js';
 import { MAIN_SCHEMA, PLAN_EXERCISES_SETS_MIGRATION } from '../../../../features/plans/schema';
-import { EXERCISE_ID_RENAMES } from '../../../../features/exercises/schema';
 import { PROFILE_SCHEMA, PROFILE_SEED } from '../../../../features/profile/schema';
 import { TRAINING_SCHEMA } from '../../../../features/training/schema';
 import { SqlDatabase } from './sql-database';
@@ -20,8 +19,13 @@ export class MainSqlService extends SqlDatabase {
     }
 
     // Keeps existing plans pointing at the renamed catalog exercises.
-    for (const [oldId, newId] of Object.entries(EXERCISE_ID_RENAMES)) {
-      db.run('UPDATE plan_exercises SET exercise_id = ? WHERE exercise_id = ?;', [newId, oldId]);
-    }
+    db.run('UPDATE plan_exercises SET exercise_id = ? WHERE exercise_id = ?;', [
+      'cable-fly',
+      'high-cable-fly',
+    ]);
+    db.run('UPDATE training_exercises SET exercise_id = ? WHERE exercise_id = ?;', [
+      'cable-fly',
+      'high-cable-fly',
+    ]);
   }
 }

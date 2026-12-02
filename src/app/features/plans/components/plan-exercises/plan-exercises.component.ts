@@ -22,7 +22,7 @@ import {
   ExerciseTypeTranslations,
   MuscleTranslations,
 } from '../../../exercises/constants/exercises.constant';
-import { Exercise } from '../../../exercises/interfaces/exercise';
+import { Exercise } from '@bryllim/workout-guide';
 import { PlanExerciseRow } from '../../interfaces/plan';
 
 @Component({
@@ -86,13 +86,15 @@ export class PlanExercisesForm {
   muscle(id: string): string {
     const exercise = this.exercise(id);
 
-    return exercise ? MuscleTranslations[exercise.primaryMuscle] : '';
+    return exercise ? (MuscleTranslations[exercise.primaryMuscle] ?? exercise.primaryMuscle) : '';
   }
 
   type(id: string): string {
     const exercise = this.exercise(id);
 
-    return exercise ? ExerciseTypeTranslations[exercise.exerciseType] : '';
+    return exercise
+      ? (ExerciseTypeTranslations[exercise.exerciseType] ?? exercise.exerciseType)
+      : '';
   }
 
   image(id: string): string {

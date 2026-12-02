@@ -1,5 +1,4 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { ExerciseSqlService } from '../../database/services/exercise-sql.service';
 import { MainSqlService } from '../../database/services/main-sql.service';
 
 // Magic header of SQLite. The full signature is 16 bytes
@@ -16,7 +15,6 @@ const SQLITE_MAGIC_8 = new TextEncoder().encode('SQLite f');
 })
 export class ConfigService {
   private readonly main = inject(MainSqlService);
-  private readonly exerciseDb = inject(ExerciseSqlService);
 
   // Fixed capacity that represents 100% of the usage bar.
   static readonly MAX_DB_BYTES = 20 * 1024 * 1024;
@@ -29,14 +27,11 @@ export class ConfigService {
     Math.min(100, (this._usedBytes() / ConfigService.MAX_DB_BYTES) * 100),
   );
 
-  // Size of both serialized DBs in bytes, straight from the persisted buffers.
+  // Size of the serialized DB in bytes, straight from the persisted buffer.
   async refreshUsage() {
-    const buffers = await Promise.all([
-      this.main.getStoredBinary(),
-      this.exerciseDb.getStoredBinary(),
-    ]);
+    const buffer = await this.main.getStoredBinary();
 
-    this._usedBytes.set(buffers.reduce((total, buffer) => total + (buffer?.byteLength ?? 0), 0));
+    this._usedBytes.set(buffer?.byteLength ?? 0);
   }
 
   // We return an Object URL (not a Blob URL) so the component can revoke it
@@ -64,6 +59,6 @@ export class ConfigService {
   }
 
   async reset(): Promise<void> {
-    await Promise.all([this.main.resetDatabase(), this.exerciseDb.resetDatabase()]);
+    await this.main.resetDatabase();
   }
 }

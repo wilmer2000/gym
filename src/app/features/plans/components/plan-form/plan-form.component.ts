@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Container } from '../../../../core/components/container/container.component';
-import { ExerciseRepository } from '../../../exercises/repositories/exercise.repository';
+import { ExercisesService } from '../../../exercises/services/exercises.service';
 import { PlanExerciseRow, PlanInput } from '../../interfaces/plan';
 import { PlanExerciseRepository } from '../../repositories/plan-exercise.repository';
 import { PlanWeekdayRepository } from '../../repositories/plan-weekday.repository';
@@ -36,12 +36,12 @@ export class PlanFormPage {
   private readonly plans = inject(PlanRepository);
   private readonly planExercises = inject(PlanExerciseRepository);
   private readonly planWeekdays = inject(PlanWeekdayRepository);
-  private readonly exerciseRepo = inject(ExerciseRepository);
+  private readonly exerciseRepo = inject(ExercisesService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
   readonly planId = Number(this.route.snapshot.paramMap.get('id') ?? 0);
-  readonly exercises = this.exerciseRepo.listAll();
+  readonly exercises = this.exerciseRepo.list;
 
   private readonly exerciseIds = new Set(this.exercises.map((exercise) => exercise.id));
 
@@ -97,7 +97,7 @@ export class PlanFormPage {
       return;
     }
 
-    // exercises live in another DB, so there is no foreign key to lean on.
+    // the catalog now comes from the library, so there is no foreign key to lean on.
     if (this.rows().some((row) => !this.exerciseIds.has(row.exerciseId))) {
       this.error.set('El catálogo no contiene uno de los ejercicios elegidos.');
 

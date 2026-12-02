@@ -1,5 +1,5 @@
 import { Pipe, PipeTransform } from '@angular/core';
-import { Equipment, ExerciseType } from '../interfaces/exercise';
+import { ExerciseType } from '@bryllim/workout-guide';
 import {
   EquipmentIcons,
   EquipmentTranslations,
@@ -17,20 +17,20 @@ export class ExerciseTypeIconPipe implements PipeTransform {
 @Pipe({ name: 'exerciseType' })
 export class ExerciseTypePipe implements PipeTransform {
   transform(exerciseType: ExerciseType): string {
-    return ExerciseTypeTranslations[exerciseType];
+    return ExerciseTypeTranslations[exerciseType] ?? exerciseType;
   }
 }
 
 @Pipe({ name: 'exerciseEquipmentIcon' })
 export class ExerciseEquipmentIconPipe implements PipeTransform {
-  transform(equipment: Equipment): string {
-    return EquipmentIcons[equipment];
+  transform(equipment: string): string {
+    return EquipmentIcons[equipment] ?? 'hugeWorkoutStretching';
   }
 }
 
 @Pipe({ name: 'exerciseEquipment' })
 export class ExerciseEquipmentPipe implements PipeTransform {
-  transform(equipment: Equipment): string {
-    return EquipmentTranslations[equipment];
+  transform(equipment: string): string {
+    return EquipmentTranslations[equipment] ?? equipment;
   }
 }

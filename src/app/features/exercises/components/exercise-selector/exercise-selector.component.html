@@ -5,11 +5,11 @@
     [ngModel]="search()"
     (ngModelChange)="search.set($event)"
   />
+  @if (!readonly()) {
+    <app-filters [filters]="filters" (selectionChange)="selections.set($event)" />
+  }
 
-  <app-filters [filters]="filters" (selectionChange)="selections.set($event)" />
-
-  <div class="card overflow-hidden">
-    <div class="overflow-y-auto max-h-80">
+  <div class="card">
       @for (exercise of exercises(); track exercise.id) {
         <div
           tabindex="0"
@@ -47,6 +47,5 @@
           No hay ejercicios que coincidan con la búsqueda.
         </p>
       }
-    </div>
   </div>
 </div>

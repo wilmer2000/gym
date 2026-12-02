@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { Exercise, ExerciseGroup } from '../../interfaces/exercise';
+import { Exercise } from '@bryllim/workout-guide';
 import { RouterLink } from '@angular/router';
 import { exerciseImage } from '../../constants/exercises.constant';
 import { Badge } from '../../../../shared/components/badge/badge.component';
@@ -9,6 +9,12 @@ import {
   ExerciseTypeIconPipe,
   ExerciseTypePipe,
 } from '../../pipes/exercise.pipe';
+
+export interface ExerciseGroup {
+  muscle: string;
+  label: string;
+  exercises: Exercise[];
+}
 
 @Component({
   selector: 'app-exercises-group',

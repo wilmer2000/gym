@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { Input } from '../../../../core/modules/form/components/input/input.component';
+import { Exercise } from '@bryllim/workout-guide';
 import {
   EQUIPMENT_OPTIONS,
   EXERCISE_OPTIONS,
@@ -18,8 +19,7 @@ import {
   MuscleTranslations,
   exerciseImage,
 } from '../../constants/exercises.constant';
-import { Exercise } from '../../interfaces/exercise';
-import { ExerciseRepository } from '../../repositories/exercise.repository';
+import { ExercisesService } from '../../services/exercises.service';
 import { NgOptimizedImage } from '@angular/common';
 import {
   Filter,
@@ -47,7 +47,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ExerciseSelector implements ControlValueAccessor {
-  private readonly repository = inject(ExerciseRepository);
+  private readonly catalog = inject(ExercisesService);
 
   search = signal('');
   multiple = input(false);
@@ -81,19 +81,18 @@ export class ExerciseSelector implements ControlValueAccessor {
     const equipment = this.selectionValue('equipment');
     const muscle = this.selectionValue('muscle');
 
-    return this.repository
-      .search({ name: this.search() })
-      .filter(
-        (exercise) =>
-          (!type || exercise.exerciseType === type) &&
-          (!equipment || exercise.equipment === equipment) &&
-          (!muscle || exercise.primaryMuscle === muscle),
-      )
+    return this.catalog
+      .search(this.search(), {
+        exerciseType: (type as Exercise['exerciseType']) || undefined,
+        equipment: equipment || undefined,
+        primaryMuscle: muscle || undefined,
+      })
       .filter((exercise) => !this.readonly() || this.selection().includes(exercise.id))
       .sort(
         (a, b) =>
-          MuscleTranslations[a.primaryMuscle].localeCompare(MuscleTranslations[b.primaryMuscle]) ||
-          a.name.localeCompare(b.name),
+          (MuscleTranslations[a.primaryMuscle] ?? a.primaryMuscle).localeCompare(
+            MuscleTranslations[b.primaryMuscle] ?? b.primaryMuscle,
+          ) || a.name.localeCompare(b.name),
       );
   });
 
@@ -144,11 +143,11 @@ export class ExerciseSelector implements ControlValueAccessor {
   }
 
   muscle(exercise: Exercise): string {
-    return MuscleTranslations[exercise.primaryMuscle];
+    return MuscleTranslations[exercise.primaryMuscle] ?? exercise.primaryMuscle;
   }
 
   type(exercise: Exercise): string {
-    return ExerciseTypeTranslations[exercise.exerciseType];
+    return ExerciseTypeTranslations[exercise.exerciseType] ?? exercise.exerciseType;
   }
 
   image(exercise: Exercise): string {
