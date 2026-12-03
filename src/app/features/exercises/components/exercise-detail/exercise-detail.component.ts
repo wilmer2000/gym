@@ -8,6 +8,7 @@ import {
   MuscleTranslations,
   exerciseImage,
 } from '../../constants/exercises.constant';
+import { EXERCISE_INSTRUCTIONS } from '../../constants/exercise-instructions.constant';
 import { ExercisesService } from '../../services/exercises.service';
 import { Button } from '../../../../core/modules/form/components/button/button.component';
 import { Badge } from '../../../../shared/components/badge/badge.component';
@@ -45,6 +46,8 @@ export class ExerciseDetailPage {
 
   readonly exercise: Exercise | null =
     this.catalog.find(this.route.snapshot.paramMap.get('id') ?? '') ?? null;
+
+  readonly instructions = this.exercise ? EXERCISE_INSTRUCTIONS[this.exercise.slug] : undefined;
 
   type(exercise: Exercise): string {
     return ExerciseTypeTranslations[exercise.exerciseType] ?? exercise.exerciseType;
