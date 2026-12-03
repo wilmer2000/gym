@@ -42,6 +42,7 @@
                   <p class="text-xs text-gray-500 pl-4 flex flex-col">
                     @for (set of row.setRows; track set.id;) {
                       <span class="flex gap-1">
+                        <span class="text-center w-5">Serie</span>
                         <span class="text-center w-6">{{ set.setIndex + 1 }}</span>
                         <span>{{ set.weight === null ? '—' : set.weight + ' kg' }}</span>
                       </span>
