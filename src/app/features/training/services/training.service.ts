@@ -11,12 +11,14 @@ import {
 } from '../interfaces/training';
 import { TrainingExerciseRepository } from '../repositories/training-exercise.repository';
 import { TrainingSessionRepository } from '../repositories/training-session.repository';
+import { TrainingSetRepository } from '../repositories/training-set.repository';
 
 // The single point components use to run a training session and read its log.
 @Injectable({ providedIn: 'root' })
 export class TrainingService {
   private readonly sessions = inject(TrainingSessionRepository);
   private readonly exercises = inject(TrainingExerciseRepository);
+  private readonly sets = inject(TrainingSetRepository);
   private readonly plans = inject(PlanRepository);
   private readonly planExercises = inject(PlanExerciseRepository);
   private readonly catalog = inject(ExercisesService);
@@ -74,16 +76,27 @@ export class TrainingService {
 
   rows(sessionId: number): TrainingExerciseRow[] {
     const names = this.catalogNames();
+    const sets = this.sets.listBySession(sessionId);
 
-    return this.exercises.listBySession(sessionId).map((exercise) => ({
-      ...exercise,
-      name: names.get(exercise.exerciseId) ?? exercise.exerciseId,
-      lastWeight: this.exercises.lastWeight(exercise.exerciseId),
-    }));
+    return this.exercises.listBySession(sessionId).map((exercise) => {
+      const lastWeights = this.sets.lastWeights(exercise.exerciseId);
+
+      return {
+        ...exercise,
+        name: names.get(exercise.exerciseId) ?? exercise.exerciseId,
+        setRows: sets
+          .filter((set) => set.trainingExerciseId === exercise.id)
+          .map((set) => ({ ...set, lastWeight: lastWeights.get(set.setIndex) ?? null })),
+      };
+    });
   }
 
-  complete(id: number, weight: number | null): void {
-    this.exercises.complete(id, weight);
+  completeSet(setId: number, weight: number): void {
+    this.sets.complete(setId, weight);
+  }
+
+  complete(id: number): void {
+    this.exercises.complete(id);
   }
 
   finish(sessionId: number): void {
@@ -101,13 +114,19 @@ export class TrainingService {
       .filter((session) => session.finishedAt !== null)
       .map((session) => {
         const rows = this.exercises.listBySession(session.id);
+        const reps = new Map(rows.map((row) => [row.id, row.reps]));
 
         return {
           session,
           exercises: rows.length,
           completed: rows.filter((row) => row.completedAt !== null).length,
           volume: Math.round(
-            rows.reduce((total, row) => total + (row.weight ?? 0) * row.reps * row.sets, 0),
+            this.sets
+              .listBySession(session.id)
+              .reduce(
+                (total, set) => total + (set.weight ?? 0) * (reps.get(set.trainingExerciseId) ?? 0),
+                0,
+              ),
           ),
           duration: (session.finishedAt ?? session.startedAt) - session.startedAt,
         };

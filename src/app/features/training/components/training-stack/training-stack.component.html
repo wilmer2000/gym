@@ -1,5 +1,7 @@
-<div class="stack" [style.paddingBottom.px]="offset()">
+<div class="stack flex flex-col">
   @for (row of pending(); track row.id; let i = $index; let first = $first) {
+    @let current = nextSet(row);
+    @let done = isDone(row);
     <div
       class="card"
       [style]="transform(i)"
@@ -14,28 +16,56 @@
         <div class="flex flex-col gap-4">
           <div class="flex justify-between items-center gap-2">
             <p class="text-sm text-gray-500">
-              Último peso: {{ row.lastWeight === null ? '—' : row.lastWeight + ' kg' }}
+              Último peso:
+              {{
+                current?.lastWeight === null || current?.lastWeight === undefined
+                  ? '—'
+                  : current?.lastWeight + ' kg'
+              }}
             </p>
             <app-badge [label]="row.sets + ' × ' + row.reps" />
           </div>
-          <div class="flex justify-between items-center gap-2">
-            <app-input
-              [id]="'training-weight-' + row.id"
-              label="Peso (kg)"
-              type="number"
-              min="0"
-              inputmode="decimal"
-              [disabled]="!first"
-              [ngModel]="weight()"
-              (ngModelChange)="weight.set($event)"
-            />
-            <button type="button" [disabled]="invalid() || !first" (click)="submit()">Siguiente</button>
-          </div>
-        </div>
 
-        @if (first && invalid()) {
-          <p class="text-xs text-gray-500">Ingresá el peso para continuar.</p>
-        }
+          @if (done) {
+            <div class="flex flex-col gap-1">
+              @for (set of row.setRows; track set.id) {
+                <div class="flex justify-between gap-2 text-sm text-gray-500">
+                  <span>Serie {{ set.setIndex + 1 }}</span>
+                  <span>{{ set.weight }} kg</span>
+                </div>
+              }
+            </div>
+            <button type="button" [disabled]="!first" (click)="next()">Siguiente ejercicio</button>
+          } @else {
+            <p class="text-sm text-gray-500">
+              Serie {{ (current?.setIndex ?? 0) + 1 }} de {{ row.sets }}
+            </p>
+            <div class="flex justify-between items-center gap-2">
+              <app-input
+                [id]="'training-weight-' + row.id"
+                label="Peso (kg)"
+                type="number"
+                min="0"
+                inputmode="decimal"
+                [disabled]="!first"
+                [ngModel]="weight()"
+                (ngModelChange)="weight.set($event)"
+              />
+              <app-button
+                class="w-auto px-4"
+                [disabled]="invalid() || !first"
+                aria-label="Guardar serie"
+                (click)="submit()"
+                [iconButton]="true"
+                [icon]="'hugeArrowRight01'"
+              />
+            </div>
+
+            @if (first && invalid()) {
+              <p class="text-xs text-gray-500">Ingresá el peso para continuar.</p>
+            }
+          }
+        </div>
       </div>
     </div>
   } @empty {

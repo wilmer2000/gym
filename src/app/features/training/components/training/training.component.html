@@ -18,7 +18,7 @@
   </div>
 
   @if (session()) {
-    <div class="flex flex-col gap-4 w-full h-full">
+    <div class="flex flex-col gap-4 w-full h-full grow">
       <div class="grid grid-cols-2 items-center justify-between gap-4">
         <div class="card">
           <div class="card-body flex flex-col gap-2">
@@ -33,7 +33,12 @@
           </div>
         </div>
       </div>
-      <app-training-stack class="grow" [rows]="rows()" (complete)="complete($event)" />
+      <app-training-stack
+        class="grow"
+        [rows]="rows()"
+        (setComplete)="completeSet($event)"
+        (exerciseComplete)="completeExercise($event)"
+      />
       <button type="button" (click)="finish()">Terminar entrenamiento</button>
     </div>
   } @else if (preview(); as preview) {
@@ -80,9 +85,12 @@
                   {{ row.exercises }} ejercicio{{ row.exercises === 1 ? '' : 's' }}
                 </p>
               </div>
-              <button type="button" class="w-auto px-6" (click)="select(row.plan.id)">
-                Iniciar
-              </button>
+              <app-button
+                [iconButton]="true"
+                [icon]="'hugeWorkoutRun'"
+                aria-label="Eliminar"
+                (removed)="select(row.plan.id)"
+              />
             </div>
           }
         </div>

@@ -3,12 +3,14 @@ import { RepositoryBase } from '../../../core/modules/database/repository/reposi
 import { MainSqlService } from '../../../core/modules/database/services/main-sql.service';
 import { TrainingSession, TrainingStart } from '../interfaces/training';
 import { TrainingExerciseRepository } from './training-exercise.repository';
+import { TrainingSetRepository } from './training-set.repository';
 
 @Injectable({ providedIn: 'root' })
 export class TrainingSessionRepository extends RepositoryBase<TrainingSession> {
   protected override readonly sqlite = inject(MainSqlService);
 
   private readonly exercises = inject(TrainingExerciseRepository);
+  private readonly sets = inject(TrainingSetRepository);
 
   protected override table = 'training_sessions';
   protected override idColumn = 'id';
@@ -60,7 +62,11 @@ export class TrainingSessionRepository extends RepositoryBase<TrainingSession> {
         this.sqlite.query<{ id: number }>('SELECT last_insert_rowid() AS id')[0]?.id ?? 0,
       );
 
-      this.exercises.createAll(id, input.exercises);
+      const exerciseIds = this.exercises.createAll(id, input.exercises);
+
+      exerciseIds.forEach((exerciseId, index) =>
+        this.sets.createAll(exerciseId, input.exercises[index].sets),
+      );
 
       return id;
     });

@@ -21,11 +21,23 @@ export interface TrainingExercise {
   completedAt: number | null;
 }
 
-// What the training screen renders: the row plus the catalog name and the
-// weight used the last time this exercise was completed.
+// One set of a session exercise; weight stays null until that set is done.
+export interface TrainingSet {
+  id: number;
+  trainingExerciseId: number;
+  setIndex: number;
+  weight: number | null;
+  completedAt: number | null;
+}
+
+export interface TrainingSetRow extends TrainingSet {
+  lastWeight: number | null;
+}
+
+// What the training screen renders: the row plus the catalog name and its sets.
 export interface TrainingExerciseRow extends TrainingExercise {
   name: string;
-  lastWeight: number | null;
+  setRows: TrainingSetRow[];
 }
 
 export interface TrainingSummary {

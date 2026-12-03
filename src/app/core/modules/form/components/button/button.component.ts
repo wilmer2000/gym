@@ -3,6 +3,7 @@ import {
   Component,
   forwardRef,
   input,
+  model,
   output,
   signal,
 } from '@angular/core';
@@ -28,13 +29,13 @@ import { NgIcon } from '@ng-icons/core';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Button implements ControlValueAccessor {
-  protected readonly disabled = signal(false);
   protected onTouched: () => void = () => {};
   private onChange: (value: boolean) => void = () => {};
 
   label = input('');
   iconButton = input(false);
   icon = input('');
+  disabled = model(false);
   value = signal(false);
 
   readonly removed = output<boolean>();

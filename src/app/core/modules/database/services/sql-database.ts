@@ -26,6 +26,9 @@ export abstract class SqlDatabase {
 
   readonly isReady = signal(false);
 
+  // Bumped on every write so computed() over repository reads stays reactive.
+  private readonly revision = signal(0);
+
   get database(): Database | null {
     return this.db;
   }
@@ -64,6 +67,7 @@ export abstract class SqlDatabase {
     }
 
     await this.writeBinary(db.export());
+    this.revision.update((n) => n + 1);
     this.isReady.set(true);
   }
 
@@ -78,6 +82,7 @@ export abstract class SqlDatabase {
 
   run(sql: string, params: any[] = []): void {
     this.requireDatabase().run(sql, params);
+    this.revision.update((n) => n + 1);
 
     if (this.depth === 0) {
       void this.persist();
@@ -85,6 +90,9 @@ export abstract class SqlDatabase {
   }
 
   query<T = any>(sql: string, params: any[] = []): T[] {
+    // Reading the revision makes any computed() that queries the DB reactive to writes.
+    this.revision();
+
     const stmt = this.requireDatabase().prepare(sql);
 
     stmt.bind(params);
@@ -157,6 +165,7 @@ export abstract class SqlDatabase {
     }
 
     await this.writeBinary(db.export());
+    this.revision.update((n) => n + 1);
     this.isReady.set(true);
   }
 

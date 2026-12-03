@@ -47,7 +47,12 @@ export class TrainingExerciseRepository extends RepositoryBase<TrainingExercise>
   }
 
   // The array index becomes the sort_order of the session snapshot.
-  createAll(sessionId: number, items: { exerciseId: string; reps: number; sets: number }[]): void {
+  createAll(
+    sessionId: number,
+    items: { exerciseId: string; reps: number; sets: number }[],
+  ): number[] {
+    const ids: number[] = [];
+
     this.sqlite.transaction(() => {
       items.forEach((item, index) => {
         this.sqlite.run(
@@ -55,29 +60,24 @@ export class TrainingExerciseRepository extends RepositoryBase<TrainingExercise>
              VALUES (?, ?, ?, ?, ?);`,
           [sessionId, item.exerciseId, item.reps, item.sets, index],
         );
+
+        const [row] = this.sqlite.query<{ id: number }>('SELECT last_insert_rowid() AS id');
+
+        ids.push(Number(row?.id ?? 0));
       });
     });
+
+    return ids;
   }
 
-  complete(id: number, weight: number | null): void {
+  complete(id: number): void {
     const now = Date.now();
 
     this.sqlite.run(
       `UPDATE ${this.table}
-         SET started_at = COALESCE(started_at, ?), completed_at = ?, weight = ?
+         SET started_at = COALESCE(started_at, ?), completed_at = ?
          WHERE id = ?;`,
-      [now, now, weight, id],
+      [now, now, id],
     );
-  }
-
-  lastWeight(exerciseId: string): number | null {
-    const [row] = this.queryRaw(
-      `SELECT * FROM ${this.table}
-         WHERE exercise_id = ? AND completed_at IS NOT NULL AND weight IS NOT NULL
-         ORDER BY completed_at DESC LIMIT 1;`,
-      [exerciseId],
-    );
-
-    return row?.weight ?? null;
   }
 }

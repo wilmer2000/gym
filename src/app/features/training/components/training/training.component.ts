@@ -95,14 +95,13 @@ export class TrainingPage {
     }
   }
 
-  protected complete(weight: number): void {
-    const row = this.rows().find((row) => row.completedAt === null);
+  protected completeSet(event: { setId: number; weight: number }): void {
+    this.training.completeSet(event.setId, event.weight);
+    this.load();
+  }
 
-    if (!row) {
-      return;
-    }
-
-    this.training.complete(row.id, weight);
+  protected completeExercise(id: number): void {
+    this.training.complete(id);
     this.load();
   }
 

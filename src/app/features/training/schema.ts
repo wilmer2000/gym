@@ -29,4 +29,16 @@ CREATE TABLE IF NOT EXISTS training_exercises (
 
 CREATE INDEX IF NOT EXISTS idx_training_exercises_session ON training_exercises(session_id, sort_order);
 CREATE INDEX IF NOT EXISTS idx_training_exercises_exercise ON training_exercises(exercise_id, completed_at DESC);
+
+CREATE TABLE IF NOT EXISTS training_sets (
+  id                   INTEGER PRIMARY KEY AUTOINCREMENT,
+  training_exercise_id INTEGER NOT NULL,
+  set_index            INTEGER NOT NULL CHECK (set_index >= 0),
+  weight               REAL             CHECK (weight IS NULL OR weight >= 0),
+  completed_at         INTEGER,
+  FOREIGN KEY (training_exercise_id) REFERENCES training_exercises(id) ON DELETE CASCADE,
+  UNIQUE (training_exercise_id, set_index)
+);
+
+CREATE INDEX IF NOT EXISTS idx_training_sets_exercise ON training_sets(training_exercise_id, set_index);
 `;

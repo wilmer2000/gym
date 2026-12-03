@@ -10,13 +10,14 @@ import { FormsModule } from '@angular/forms';
 import { Input } from '../../../../core/modules/form/components/input/input.component';
 import { Badge } from '../../../../shared/components/badge/badge.component';
 import { exerciseImage } from '../../../exercises/constants/exercises.constant';
-import { TrainingExerciseRow } from '../../interfaces/training';
+import { TrainingExerciseRow, TrainingSetRow } from '../../interfaces/training';
+import { Button } from '../../../../core/modules/form/components/button/button.component';
 
 // One card per exercise: the first pending one is the front card and the rest
 // peek out behind it. Advancing is the Siguiente button, not a gesture.
 @Component({
   selector: 'app-training-stack',
-  imports: [Input, Badge, FormsModule],
+  imports: [Input, Badge, FormsModule, Button],
   templateUrl: './training-stack.component.html',
   styles: `
     :host {
@@ -38,7 +39,8 @@ import { TrainingExerciseRow } from '../../interfaces/training';
 })
 export class TrainingStack {
   readonly rows = input.required<TrainingExerciseRow[]>();
-  readonly complete = output<number>();
+  readonly setComplete = output<{ setId: number; weight: number }>();
+  readonly exerciseComplete = output<number>();
 
   // Only what is left: index 0 is the front card.
   protected readonly pending = computed(() =>
@@ -47,11 +49,22 @@ export class TrainingStack {
 
   protected readonly front = computed(() => this.pending()[0] ?? null);
 
-  // Keyed on the front row so the next card starts with its own last weight.
+  // First set without a weight is the one being done.
+  protected readonly currentSet = computed(() => this.nextSet(this.front()));
+
+  protected nextSet(row: TrainingExerciseRow | null): TrainingSetRow | null {
+    return row?.setRows.find((set) => set.weight === null) ?? null;
+  }
+
+  protected isDone(row: TrainingExerciseRow): boolean {
+    return row.setRows.every((set) => set.weight !== null);
+  }
+
+  // Keyed on the set so each one starts with its own last weight.
   protected readonly weight = linkedSignal({
-    source: () => this.front()?.id,
+    source: () => this.currentSet()?.id,
     computation: () => {
-      const last = this.front()?.lastWeight;
+      const last = this.currentSet()?.lastWeight;
 
       return last === null || last === undefined ? '' : String(last);
     },
@@ -83,10 +96,20 @@ export class TrainingStack {
   }
 
   protected submit(): void {
-    if (this.invalid()) {
+    const set = this.currentSet();
+
+    if (this.invalid() || !set) {
       return;
     }
 
-    this.complete.emit(Number(this.weight()));
+    this.setComplete.emit({ setId: set.id, weight: Number(this.weight()) });
+  }
+
+  protected next(): void {
+    const front = this.front();
+
+    if (front) {
+      this.exerciseComplete.emit(front.id);
+    }
   }
 }
