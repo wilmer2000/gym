@@ -8,6 +8,7 @@ import {
   viewChild,
   ViewContainerRef,
 } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import { ModalService } from '../../services/modal.service';
 import { ModalAction, ModalEvent, ModalType } from '../../interfaces/modal.interface';
 
@@ -22,7 +23,7 @@ const TONES: Record<ModalType, { icon: string; title: string; iconClass: string 
   selector: 'app-modal',
   imports: [],
   host: {
-    '(document:keydown.escape)': 'onEscape()',
+    '(window:keydown.escape)': 'onEscape()',
   },
   templateUrl: './modal.component.html',
   styles: `
@@ -35,6 +36,7 @@ const TONES: Record<ModalType, { icon: string; title: string; iconClass: string 
 })
 export class Modal {
   readonly service = inject(ModalService);
+  private readonly document = inject(DOCUMENT);
   readonly modal = this.service.modal;
 
   readonly closed = output<number>();
@@ -45,6 +47,11 @@ export class Modal {
   tone = computed(() => TONES[this.modal()?.type ?? 'info']);
 
   constructor() {
+    effect(() => {
+      // El scroll de la página vive en <html>, no en el layout de la ruta.
+      this.document.documentElement.classList.toggle('overflow-hidden', this.modal() !== null);
+    });
+
     effect(() => {
       const state = this.modal();
       const host = this.host();

@@ -1,6 +1,6 @@
-<div class="flex flex-col gap-2">
+<div class="flex gap-2 items-baseline-last">
   @for (filter of filters(); track filter.id) {
-    <div class="flex flex-col gap-2">
+    <div class="flex gap-2">
       @switch (filter.type) {
         @case ('date-range') {
           <app-range-date
@@ -61,6 +61,11 @@
   }
 
   @if (dirty()) {
-    <button type="button" (click)="clear()">Limpiar</button>
+    <app-button
+      [iconButton]="true"
+      [icon]="'hugeDelete01'"
+      aria-label="Eliminar"
+      (click)="clear()"
+    />
   }
 </div>

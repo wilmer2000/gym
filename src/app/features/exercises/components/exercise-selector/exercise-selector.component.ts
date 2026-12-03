@@ -8,14 +8,15 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { Input } from '../../../../core/modules/form/components/input/input.component';
 import { Exercise } from '@bryllim/workout-guide';
 import {
-  EQUIPMENT_OPTIONS,
-  EXERCISE_OPTIONS,
   ExerciseTypeTranslations,
-  MUSCLE_OPTIONS,
+  MUSCLE_GROUP_OPTIONS,
+  MuscleGroup,
+  MuscleGroups,
   MuscleTranslations,
   exerciseImage,
 } from '../../constants/exercises.constant';
@@ -48,6 +49,7 @@ import {
 })
 export class ExerciseSelector implements ControlValueAccessor {
   private readonly catalog = inject(ExercisesService);
+  private readonly document = inject(DOCUMENT);
 
   search = signal('');
   multiple = input(false);
@@ -56,36 +58,20 @@ export class ExerciseSelector implements ControlValueAccessor {
 
   readonly filters: Filter[] = [
     {
-      id: 'exerciseType',
-      title: 'Tipo',
+      id: 'muscleGroup',
+      title: 'Grupo muscular',
       type: 'single',
-      options: [{ id: '', label: 'Todos' }, ...EXERCISE_OPTIONS],
-    },
-    {
-      id: 'equipment',
-      title: 'Equipo',
-      type: 'single',
-      options: [{ id: '', label: 'Todos' }, ...EQUIPMENT_OPTIONS],
-    },
-    {
-      id: 'muscle',
-      title: 'Músculo',
-      type: 'single',
-      options: [{ id: '', label: 'Todos' }, ...MUSCLE_OPTIONS],
+      options: [{ id: '', label: 'Todos' }, ...MUSCLE_GROUP_OPTIONS],
     },
   ];
   readonly selections = signal<Selections>({});
 
   exercises = computed(() => {
-    const type = this.selectionValue('exerciseType');
-    const equipment = this.selectionValue('equipment');
-    const muscle = this.selectionValue('muscle');
+    const group = this.selectionValue('muscleGroup') as MuscleGroup | '';
 
     return this.catalog
       .search(this.search(), {
-        exerciseType: (type as Exercise['exerciseType']) || undefined,
-        equipment: equipment || undefined,
-        primaryMuscle: muscle || undefined,
+        primaryMuscle: group ? MuscleGroups[group] : undefined,
       })
       .filter((exercise) => !this.readonly() || this.selection().includes(exercise.id))
       .sort(
@@ -151,7 +137,7 @@ export class ExerciseSelector implements ControlValueAccessor {
   }
 
   image(exercise: Exercise): string {
-    return exerciseImage(exercise.id);
+    return exerciseImage(exercise.id, this.document);
   }
 
   private selectionValue(id: string): string {

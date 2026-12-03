@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Exercise } from '@bryllim/workout-guide';
 import { Container } from '../../../../core/components/container/container.component';
@@ -43,6 +44,7 @@ import {
 export class ExerciseDetailPage {
   private readonly catalog = inject(ExercisesService);
   private readonly route = inject(ActivatedRoute);
+  private readonly document = inject(DOCUMENT);
 
   readonly exercise: Exercise | null =
     this.catalog.find(this.route.snapshot.paramMap.get('id') ?? '') ?? null;
@@ -62,6 +64,6 @@ export class ExerciseDetailPage {
   }
 
   image(exercise: Exercise): string {
-    return exerciseImage(exercise.id);
+    return exerciseImage(exercise.id, this.document);
   }
 }

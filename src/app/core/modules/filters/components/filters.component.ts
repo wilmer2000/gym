@@ -10,6 +10,7 @@ import {
 } from '../../form/components/search-select/search-select.component';
 import { Toggle } from '../../form/components/toggle/toggle.component';
 import { Input } from '../../form/components/input/input.component';
+import { Button } from '../../form/components/button/button.component';
 
 export interface Filter {
   id: string;
@@ -37,7 +38,7 @@ export type Selections = Record<string, string[]>;
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-filters',
-  imports: [FormsModule, RangeDate, Input, Selector, SearchSelect, Toggle],
+  imports: [FormsModule, RangeDate, Input, Selector, SearchSelect, Toggle, Button],
   templateUrl: './filters.component.html',
   styles: `
     :host {

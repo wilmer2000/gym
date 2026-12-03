@@ -18,7 +18,12 @@ import {
 } from '../../../../core/modules/filters/components/filters.component';
 import { Input } from '../../../../core/modules/form/components/input/input.component';
 import { ModalService } from '../../../../core/modules/modal/services/modal.service';
-import { MuscleTranslations } from '../../constants/exercises.constant';
+import {
+  MUSCLE_GROUP_OPTIONS,
+  MuscleGroup,
+  MuscleGroups,
+  MuscleTranslations,
+} from '../../constants/exercises.constant';
 import { ExercisesService } from '../../services/exercises.service';
 import { ExerciseDownload } from '../exercise-download/exercise-download.component';
 import { ExerciseGroup, ExercisesGroup } from '../exercise-group/exercises-group.component';
@@ -40,29 +45,25 @@ export class ExerciseListPage {
   private readonly modal = inject(ModalService);
   private readonly destroyRef = inject(DestroyRef);
 
-  private readonly muscles = [
-    ...new Set(this.catalog.list.map((exercise) => exercise.primaryMuscle)),
-  ].sort((a, b) => (MuscleTranslations[a] ?? a).localeCompare(MuscleTranslations[b] ?? b));
   readonly filters: Filter[] = [
     {
-      id: 'muscle',
-      title: 'Músculo',
+      id: 'muscleGroup',
+      title: 'Grupo muscular',
       type: 'single',
-      options: [
-        { id: '', label: 'Todos' },
-        ...this.muscles.map((id) => ({ id, label: MuscleTranslations[id] ?? id })),
-      ],
+      options: [{ id: '', label: 'Todos' }, ...MUSCLE_GROUP_OPTIONS],
     },
   ];
 
   readonly search = signal('');
   readonly selections = signal<Selections>({});
 
-  readonly exercises = computed(() =>
-    this.catalog.search(this.search(), {
-      primaryMuscle: this.selection('muscle') || undefined,
-    }),
-  );
+  readonly exercises = computed(() => {
+    const group = this.selection('muscleGroup') as MuscleGroup | '';
+
+    return this.catalog.search(this.search(), {
+      primaryMuscle: group ? MuscleGroups[group] : undefined,
+    });
+  });
   readonly groups = computed<ExerciseGroup[]>(() => {
     const groups = new Map<string, Exercise[]>();
 
@@ -78,7 +79,7 @@ export class ExerciseListPage {
       }))
       .sort((a, b) => a.label.localeCompare(b.label));
   });
-  readonly hasFilters = computed(() => !!this.search().trim() || !!this.selection('muscle'));
+  readonly hasFilters = computed(() => !!this.search().trim() || !!this.selection('muscleGroup'));
 
   constructor() {
     // Downloads the catalog images once, the first time the list is opened.

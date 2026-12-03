@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import { Exercise } from '@bryllim/workout-guide';
 import { RouterLink } from '@angular/router';
 import { exerciseImage } from '../../constants/exercises.constant';
@@ -36,9 +37,10 @@ export interface ExerciseGroup {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ExercisesGroup {
+  private readonly document = inject(DOCUMENT);
   groups = input<ExerciseGroup[]>([]);
 
   image(exercise: Exercise): string {
-    return exerciseImage(exercise.id);
+    return exerciseImage(exercise.id, this.document);
   }
 }

@@ -71,9 +71,28 @@ export const EquipmentIcons: Record<string, string> = {
   'Resistance Band': 'hugeSkippingRope',
 };
 
-export const MUSCLE_OPTIONS: Option[] = Object.keys(MuscleTranslations)
-  .map((id) => ({ id, label: MuscleTranslations[id] }))
-  .sort((a, b) => a.label.localeCompare(b.label));
+export const MuscleGroups = {
+  Empuje: ['Chest', 'Shoulders', 'Triceps'],
+  Tirón: [
+    'Back',
+    'Lats',
+    'Upper Back',
+    'Lower Back',
+    'Rear Delts',
+    'Biceps',
+    'Forearms',
+    'Posterior Chain',
+  ],
+  Piernas: ['Quads', 'Hamstrings', 'Glutes', 'Calves', 'Adductors', 'Hips', 'Legs'],
+  Core: ['Core'],
+  Movilidad: ['Mobility'],
+} as const;
+
+export type MuscleGroup = keyof typeof MuscleGroups;
+
+export const MUSCLE_GROUP_OPTIONS: Option[] = (Object.keys(MuscleGroups) as MuscleGroup[]).map(
+  (id) => ({ id, label: id }),
+);
 
 export const EXERCISE_OPTIONS: Option[] = (
   Object.keys(ExerciseTypeTranslations) as ExerciseType[]
@@ -83,6 +102,6 @@ export const EQUIPMENT_OPTIONS: Option[] = Object.keys(EquipmentTranslations)
   .map((id) => ({ id, label: EquipmentTranslations[id] }))
   .sort((a, b) => a.label.localeCompare(b.label));
 
-export function exerciseImage(id: string): string {
-  return getAssetUrl(id, 1, { baseUrl: document.baseURI }) ?? '';
+export function exerciseImage(id: string, doc: Document): string {
+  return getAssetUrl(id, 1, { baseUrl: doc.baseURI }) ?? '';
 }

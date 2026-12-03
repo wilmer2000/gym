@@ -6,6 +6,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { filter, interval } from 'rxjs';
@@ -41,6 +42,7 @@ export class TrainingPage {
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
   private readonly layout = inject(LayoutService);
+  private readonly document = inject(DOCUMENT);
 
   protected readonly today = inject(DashboardService).rows;
 
@@ -144,7 +146,7 @@ export class TrainingPage {
   }
 
   protected image(id: string): string {
-    return exerciseImage(id);
+    return exerciseImage(id, this.document);
   }
 
   private load(): void {

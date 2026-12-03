@@ -9,7 +9,7 @@
     <app-filters [filters]="filters" (selectionChange)="selections.set($event)" />
   }
 
-  <div class="card max-h-80 h-full overflow-y-auto">
+  <div class="card max-h-120 h-full overflow-y-auto">
       @for (exercise of exercises(); track exercise.id) {
         <div
           tabindex="0"
@@ -27,7 +27,7 @@
           (keydown.enter)="toggle(exercise)"
           (keydown.space)="toggle(exercise); $event.preventDefault()"
         >
-          <div class="relative size-20 shrink-0 rounded-xl">
+          <div class="relative size-24 shrink-0 rounded-xl">
             <img
               class="object-cover relative"
               [ngSrc]="image(exercise)"

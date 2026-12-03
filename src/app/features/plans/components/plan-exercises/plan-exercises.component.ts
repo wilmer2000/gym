@@ -1,4 +1,4 @@
-import { NgOptimizedImage } from '@angular/common';
+import { DOCUMENT, NgOptimizedImage } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -39,6 +39,7 @@ import { PlanExerciseRow } from '../../interfaces/plan';
 export class PlanExercisesForm {
   private readonly modal = inject(ModalService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly document = inject(DOCUMENT);
 
   readonly exercises = input.required<Exercise[]>();
   readonly rows = input.required<PlanExerciseRow[]>();
@@ -98,7 +99,7 @@ export class PlanExercisesForm {
   }
 
   image(id: string): string {
-    return exerciseImage(id);
+    return exerciseImage(id, this.document);
   }
 
   private exercise(id: string): Exercise | undefined {

@@ -1,4 +1,5 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import {
   Exercise,
   ExerciseSearchFilters,
@@ -16,6 +17,7 @@ const normalize = (exercise: Exercise): Exercise => ({ ...exercise, id: exercise
 
 @Injectable({ providedIn: 'root' })
 export class ExercisesService {
+  private readonly document = inject(DOCUMENT);
   readonly list = CATALOG;
 
   find(id: string): Exercise | undefined {
@@ -32,7 +34,7 @@ export class ExercisesService {
   // as done so the caller is never left waiting; the image loads when viewed.
   async prefetchImages(): Promise<void> {
     const urls = this.list
-      .map((exercise) => getAssetUrl(exercise.id, 1, { baseUrl: document.baseURI }))
+      .map((exercise) => getAssetUrl(exercise.id, 1, { baseUrl: this.document.baseURI }))
       .filter((url): url is string => !!url);
 
     this.imagesProgress.set({ done: 0, total: urls.length });

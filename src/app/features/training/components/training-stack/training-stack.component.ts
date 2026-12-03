@@ -2,10 +2,12 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  inject,
   input,
   linkedSignal,
   output,
 } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Input } from '../../../../core/modules/form/components/input/input.component';
 import { Badge } from '../../../../shared/components/badge/badge.component';
@@ -38,6 +40,7 @@ import { Button } from '../../../../core/modules/form/components/button/button.c
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TrainingStack {
+  private readonly document = inject(DOCUMENT);
   readonly rows = input.required<TrainingExerciseRow[]>();
   readonly setComplete = output<{ setId: number; weight: number }>();
   readonly exerciseComplete = output<number>();
@@ -82,7 +85,7 @@ export class TrainingStack {
   );
 
   protected image(id: string): string {
-    return exerciseImage(id);
+    return exerciseImage(id, this.document);
   }
 
   protected transform(index: number): Record<string, string> {

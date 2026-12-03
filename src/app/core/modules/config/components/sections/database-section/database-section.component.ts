@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import { DATABASE_FILENAME } from '../../../../database/constants/database.constant';
 import { Disc } from '../../../../../../shared/components/disc/disc.component';
 import { ConfigService } from '../../../services/config.service';
@@ -17,6 +18,7 @@ import { Section } from '../../../../../../shared/components/section/section.com
 })
 export class DatabaseSection {
   private readonly config = inject(ConfigService);
+  private readonly document = inject(DOCUMENT);
   readonly filename = DATABASE_FILENAME;
 
   dbUsage = computed(() => {
@@ -42,7 +44,7 @@ export class DatabaseSection {
 
   downloadBackup(): void {
     const url = this.config.createBackupUrl();
-    const anchor = document.createElement('a');
+    const anchor = this.document.createElement('a');
 
     anchor.href = url;
     anchor.download = DATABASE_FILENAME;
