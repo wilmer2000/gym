@@ -1,15 +1,13 @@
 import {
-  AfterViewInit,
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
   ElementRef,
-  QueryList,
-  ViewChild,
-  ViewChildren,
   afterNextRender,
   inject,
   signal,
+  viewChild,
+  viewChildren,
 } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { NgIcon } from '@ng-icons/core';
@@ -26,6 +24,7 @@ export interface NavItem {
 interface DotState {
   transform: string;
   width: string;
+  height: string;
 }
 
 @Component({
@@ -38,16 +37,16 @@ interface DotState {
         class="relative flex justify-between p-2 gap-2 rounded-full card glass text-white w-full"
       >
         <span
-          #dot
           class="dot rounded-full bg-primary pointer-events-none"
           [style.transform]="dotState().transform"
           [style.width]="dotState().width"
+          [style.height]="dotState().height"
         ></span>
 
         @for (item of navItems(); track item.route) {
           <a
             #link
-            class="relative size-12 rounded-full flex items-center justify-center z-10"
+            class="relative size-12 rounded-full flex items-center justify-center text-center z-10"
             [routerLink]="item.route"
             [routerLinkActive]="'text-zinc-900'"
             ariaCurrentWhenActive="location"
@@ -75,17 +74,15 @@ interface DotState {
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Menu implements AfterViewInit {
-  navItems = signal<NavItem[]>(MENU_ITEMS);
-  dotState = signal<DotState>({ transform: 'translate(0, 0)', width: '3rem' });
-
+export class Menu {
   private router = inject(Router);
   private destroyRef = inject(DestroyRef);
 
-  @ViewChild('nav', { static: true }) private navRef!: ElementRef<HTMLElement>;
-  @ViewChild('dot', { static: true }) private dotRef!: ElementRef<HTMLElement>;
-  @ViewChildren('link', { read: ElementRef })
-  private links!: QueryList<ElementRef<HTMLElement>>;
+  private navRef = viewChild.required<ElementRef<HTMLElement>>('nav');
+  private links = viewChildren<ElementRef<HTMLElement>>('link');
+
+  navItems = signal<NavItem[]>(MENU_ITEMS);
+  dotState = signal<DotState>({ transform: 'translate(0, 0)', width: '3rem', height: '3rem' });
 
   constructor() {
     // Recalcular en cada navegación
@@ -99,14 +96,10 @@ export class Menu implements AfterViewInit {
     // Recalcular si el nav cambia de tamaño (resize, cambio de fuente, etc.)
     afterNextRender(() => {
       const ro = new ResizeObserver(() => this.scheduleSync());
-      ro.observe(this.navRef.nativeElement);
+      ro.observe(this.navRef().nativeElement);
       this.destroyRef.onDestroy(() => ro.disconnect());
       this.scheduleSync();
     });
-  }
-
-  ngAfterViewInit(): void {
-    this.scheduleSync();
   }
 
   private scheduleSync(): void {
@@ -115,21 +108,23 @@ export class Menu implements AfterViewInit {
   }
 
   private syncDot(): void {
-    const activeLink = this.links.find(
+    const activeLink = this.links().find(
       (link) => link.nativeElement.getAttribute('aria-current') === 'location',
     );
     if (!activeLink) return;
 
-    const navRect = this.navRef.nativeElement.getBoundingClientRect();
+    const navRect = this.navRef().nativeElement.getBoundingClientRect();
     const targetRect = activeLink.nativeElement.getBoundingClientRect();
 
-    const x = Math.round(targetRect.left - navRect.left);
-    const y = Math.round(targetRect.top - navRect.top);
-    const width = Math.round(targetRect.width);
+    const x = targetRect.left - navRect.left - 1;
+    const y = targetRect.top - navRect.top - 1;
+    const width = targetRect.width;
+    const height = targetRect.height;
 
     this.dotState.set({
       transform: `translate(${x}px, ${y}px)`,
       width: `${width}px`,
+      height: `${height}px`,
     });
   }
 }
