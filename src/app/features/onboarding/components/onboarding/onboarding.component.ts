@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { NgIcon } from '@ng-icons/core';
 import { Input } from '../../../../core/modules/form/components/input/input.component';
 import { Selector } from '../../../../core/modules/form/components/selector/selector.component';
@@ -15,17 +15,26 @@ import { ProfileGoal, ProfileSex } from '../../../profile/interfaces/profile';
 import { ProfileService } from '../../../profile/services/profile.service';
 import { displayDay } from '../../../profile/utils/date';
 import { ONBOARDING_SKIPPED_KEY } from '../../onboarding.guard';
+import { AuroraBackgroundComponent } from '../../../../shared/components/aurora-background/aurora-background.component';
+import { NgOptimizedImage } from '@angular/common';
+import { Button } from '../../../../core/modules/form/components/button/button.component';
 
 @Component({
   selector: 'app-onboarding',
-  imports: [FormsModule, Input, Selector, NgIcon],
+  imports: [
+    FormsModule,
+    Input,
+    Selector,
+    NgIcon,
+    AuroraBackgroundComponent,
+    NgOptimizedImage,
+    Button,
+    RouterLink,
+  ],
   templateUrl: './onboarding.component.html',
-  styles: `
-    :host {
-      display: block;
-      width: 100%;
-    }
-  `,
+  host: {
+    class: 'block w-full',
+  },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OnboardingPage {

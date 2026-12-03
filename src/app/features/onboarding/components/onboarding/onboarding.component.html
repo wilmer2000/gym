@@ -1,6 +1,6 @@
-<div class="mx-auto flex min-h-screen w-full max-w-md flex-col gap-8 p-4">
-  <header class="flex items-center justify-between gap-4">
-    <div class="flex gap-1.5">
+<div class="mx-auto flex min-h-screen w-full max-w-md flex-col gap-8 p-6">
+  <header class="flex items-center justify-between gap-2">
+    <div class="flex gap-2">
       @for (index of steps; track index) {
         <span
           class="h-1.5 w-6 rounded-full"
@@ -8,14 +8,15 @@
         ></span>
       }
     </div>
+
     @if (step() < steps.length - 1) {
-      <button
-        type="button"
-        class="w-auto bg-transparent p-0 text-sm text-gray-400"
+      <app-button
+        [iconButton]="true"
+        [icon]="'hugeCancel01'"
+        routerLink="/app/dashboard"
+        aria-label="Saltar"
         (click)="skip()"
-      >
-        Saltar
-      </button>
+      />
     }
   </header>
 
@@ -23,14 +24,13 @@
     @switch (step()) {
       @case (0) {
         <div class="flex flex-col gap-4">
-          <h1 class="text-4xl">Bienvenido a GymPlan</h1>
+          <img [ngSrc]="'logo.svg'"  [height]="50" [width]="227.98" />
           <p class="text-lg text-gray-400">
             Planificá tus entrenamientos, seguí tus planes y medí tu progreso en un solo lugar.
             Empecemos con tus datos básicos.
           </p>
         </div>
       }
-
       @case (1) {
         <div class="flex flex-col gap-4">
           <h2>Datos personales</h2>
@@ -62,14 +62,13 @@
           <app-selector
             id="onboarding-sex"
             name="onboarding-sex"
-            label="Sexo"
+            placeholder="Sexo"
             [options]="sexOptions"
             [ngModel]="sex()"
             (ngModelChange)="sex.set($event)"
           />
         </div>
       }
-
       @case (2) {
         <div class="flex flex-col gap-4">
           <h2>Tu cuerpo</h2>
@@ -95,13 +94,12 @@
           />
         </div>
       }
-
       @case (3) {
         <div class="flex flex-col gap-4">
           <h2>Tu objetivo</h2>
           @for (item of goals; track item.id) {
             <label
-              class="card cursor-pointer"
+              class="card cursor-pointer p-2"
               [class.ring-2]="goal() === item.id"
               [class.ring-primary]="goal() === item.id"
             >
@@ -121,43 +119,44 @@
                 <ng-icon
                   name="hugeCheckmarkCircle01"
                   class="text-2xl"
-                  [class]="goal() === item.id ? 'text-primary' : 'text-neutral-600'"
+                  [class]="goal() === item.id ? 'text-primary!' : 'text-neutral-600'"
                 />
               </div>
             </label>
           }
         </div>
       }
-
       @case (4) {
         <div class="flex flex-col gap-4">
           <h2>¡Listo!</h2>
           <p class="text-gray-400">Estos son los datos que guardamos.</p>
           <div class="card">
-            <div class="card-body flex flex-col gap-3">
-              <div class="flex justify-between gap-4">
-                <span class="text-gray-400">Nombre</span>
-                <span>{{ name().trim() }} {{ surname().trim() }}</span>
-              </div>
-              <div class="flex justify-between gap-4">
-                <span class="text-gray-400">Fecha de nacimiento</span>
-                <span>{{ birthDateLabel() }}</span>
-              </div>
-              <div class="flex justify-between gap-4">
-                <span class="text-gray-400">Sexo</span>
-                <span>{{ sexLabels[sex()] }}</span>
-              </div>
-              <div class="flex justify-between gap-4">
-                <span class="text-gray-400">Altura</span>
-                <span>{{ heightValue() }} cm</span>
-              </div>
-              <div class="flex justify-between gap-4">
-                <span class="text-gray-400">Peso</span>
-                <span>{{ weightValue() }} kg</span>
-              </div>
-              <div class="flex justify-between gap-4">
-                <span class="text-gray-400">Objetivo</span>
-                <span>{{ goalLabels[goal()] }}</span>
+            <div class="card-body">
+              <div class="card-body flex flex-col gap-3">
+                <div class="flex justify-between gap-4">
+                  <span class="text-gray-400">Nombre</span>
+                  <span>{{ name().trim() }} {{ surname().trim() }}</span>
+                </div>
+                <div class="flex justify-between gap-4">
+                  <span class="text-gray-400">Fecha de nacimiento</span>
+                  <span>{{ birthDateLabel() }}</span>
+                </div>
+                <div class="flex justify-between gap-4">
+                  <span class="text-gray-400">Sexo</span>
+                  <span>{{ sexLabels[sex()] }}</span>
+                </div>
+                <div class="flex justify-between gap-4">
+                  <span class="text-gray-400">Altura</span>
+                  <span>{{ heightValue() }} cm</span>
+                </div>
+                <div class="flex justify-between gap-4">
+                  <span class="text-gray-400">Peso</span>
+                  <span>{{ weightValue() }} kg</span>
+                </div>
+                <div class="flex justify-between gap-4">
+                  <span class="text-gray-400">Objetivo</span>
+                  <span>{{ goalLabels[goal()] }}</span>
+                </div>
               </div>
             </div>
           </div>
@@ -167,11 +166,14 @@
   </main>
 
   <footer class="flex flex-col gap-3">
+
     @if (step() > 0) {
-      <button type="button" class="bg-neutral-700" (click)="back()">Atrás</button>
+      <button type="button" class="btn-secondary" (click)="back()">Atrás</button>
     }
+
     <button type="button" [disabled]="!canContinue()" (click)="next()">
       {{ step() === 0 ? 'Comenzamos' : step() === steps.length - 1 ? 'Continuar' : 'Siguiente' }}
     </button>
   </footer>
 </div>
+<app-aurora-background />

@@ -1,13 +1,13 @@
 @import 'tailwindcss';
 
 @theme {
-  --font-sans: 'Outfit', ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-display: 'Outfit', ui-sans-serif, sans-serif;
+  --font-sans: 'Poppins', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: 'Poppins', ui-sans-serif, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
   /* CORREGIDO: Añadido fallback por si acaso, y corregido "secondary" */
-  --color-primary: var(--color-lime-500, #7CCF00);
-  --color-secondary: #8330FF;
+  --color-primary: var(--color-lime-300, #d5ff60);
+  --color-secondary: var(--color-zinc-800, #27272a);
   --color-app: var(--color-zinc-900, #18181b);
 }
 
@@ -15,23 +15,31 @@
   html {
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
     font-optical-sizing: auto;
-    @apply bg-app text-gray-200 font-light antialiased;
+    @apply bg-app text-zinc-100 font-light antialiased;
   }
 
   body {
-    @apply bg-app text-gray-200 font-light antialiased;
+    @apply text-zinc-100 font-light antialiased;
     min-height: 100%;
     margin: 0;
   }
 
-  h1, h2, h3 {
+  h1,
+  h2,
+  h3 {
     font-family: var(--font-display), serif;
     @apply font-medium;
   }
 
-  h1 { @apply text-2xl; }
-  h2 { @apply text-xl; }
-  h3 { @apply text-lg; }
+  h1 {
+    @apply text-2xl;
+  }
+  h2 {
+    @apply text-xl;
+  }
+  h3 {
+    @apply text-lg;
+  }
 }
 
 @utility glass {
@@ -71,7 +79,8 @@ textarea {
 }
 
 /* BOTONES */
-button {
+button,
+.btn {
   /* Estilos base: Por defecto, todos los botones usan el color primario (Verde) */
   @apply w-full px-4 py-3 leading-tight bg-primary text-zinc-900 rounded-2xl prevent-selection font-medium;
   @apply transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer;
@@ -99,7 +108,7 @@ button {
 
   /* Variante Secundaria (Violeta) */
   &.btn-secondary {
-    @apply bg-secondary text-white;
+    @apply bg-secondary text-primary;
 
     &:hover {
       @apply brightness-110 shadow-lg shadow-secondary/30; /* Brillo violeta */
