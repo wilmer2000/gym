@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Option } from '../../form/interfaces/option';
 import { DateRange, RangeDate } from '../../form/components/range-date/range-date.component';
@@ -11,6 +21,7 @@ import {
 import { Toggle } from '../../form/components/toggle/toggle.component';
 import { Input } from '../../form/components/input/input.component';
 import { Button } from '../../form/components/button/button.component';
+import { Badge } from '../../../../shared/components/badge/badge.component';
 
 export interface Filter {
   id: string;
@@ -38,28 +49,60 @@ export type Selections = Record<string, string[]>;
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-filters',
-  imports: [FormsModule, RangeDate, Input, Selector, SearchSelect, Toggle, Button],
+  imports: [FormsModule, RangeDate, Input, Selector, SearchSelect, Toggle, Button, Badge],
   templateUrl: './filters.component.html',
   styles: `
     :host {
       display: block;
     }
   `,
+  host: {
+    '(window:keydown.escape)': 'cancel()',
+  },
 })
 export class Filters {
   filters = input<Filter[]>([]);
   selections = signal<Selections>({});
+  modalOpen = signal(false);
+  private previous: Selections | null = null;
+  private readonly document = inject(DOCUMENT);
+
+  constructor() {
+    effect((onCleanup) => {
+      // El scroll de la página vive en <html>, no en el layout de la ruta.
+      const open = this.modalOpen();
+      this.document.documentElement.classList.toggle('overflow-hidden', open);
+      onCleanup(() => this.document.documentElement.classList.remove('overflow-hidden'));
+    });
+  }
+
   defaults = computed(() =>
     this.filters().reduce((acc, filter) => {
       acc[filter.id] = this.normalize(filter);
       return acc;
     }, {} as Selections),
   );
-  dirty = computed(() =>
-    this.filters().some(
-      (filter) =>
-        this.key(this.currentSelection(filter.id)) !== this.key(this.defaults()[filter.id]),
-    ),
+  badges = computed(() =>
+    this.filters().flatMap((filter) => {
+      const value = this.currentSelection(filter.id);
+
+      if (
+        this.key(value.filter(Boolean)) === this.key(this.defaults()[filter.id].filter(Boolean))
+      ) {
+        return [];
+      }
+
+      const text =
+        filter.type === 'toggle'
+          ? ''
+          : value
+              .map((id) => filter.options.find((option) => option.id === id)?.label ?? id)
+              .join(', ');
+
+      return [
+        { id: filter.id, label: text ? `${this.label(filter)}: ${text}` : this.label(filter) },
+      ];
+    }),
   );
 
   readonly selectionChange = output<Selections>();
@@ -108,8 +151,6 @@ export class Filters {
     if (this.key(updated) === this.key(current)) return;
 
     this.selections.update((previous) => ({ ...previous, [filterId]: updated }));
-
-    this.emit();
   }
 
   setInput(filterId: string, value: string): void {
@@ -119,8 +160,6 @@ export class Filters {
     if (this.key(updated) === this.key(current)) return;
 
     this.selections.update((previous) => ({ ...previous, [filterId]: updated }));
-
-    this.emit();
   }
 
   setSearch(filterId: string, value: SearchValue): void {
@@ -131,8 +170,6 @@ export class Filters {
       [filterId]: [value.id],
       ...(search ? { [search.id]: value.text === '' ? [] : [value.text] } : {}),
     }));
-
-    this.emit();
   }
 
   setRange(filterId: string, range: DateRange): void {
@@ -142,8 +179,6 @@ export class Filters {
     if (this.key(updated) === this.key(current)) return;
 
     this.selections.update((previous) => ({ ...previous, [filterId]: updated }));
-
-    this.emit();
   }
 
   setToggle(filterId: string, value: boolean): void {
@@ -153,13 +188,29 @@ export class Filters {
     if (this.key(updated) === this.key(current)) return;
 
     this.selections.update((previous) => ({ ...previous, [filterId]: updated }));
+  }
 
+  openFilters(): void {
+    this.previous = this.selections();
+    this.modalOpen.set(true);
+  }
+
+  cancel(): void {
+    if (!this.modalOpen()) return;
+
+    this.selections.set(this.previous ?? this.defaults());
+    this.previous = null;
+    this.modalOpen.set(false);
+  }
+
+  accept(): void {
+    this.previous = null;
+    this.modalOpen.set(false);
     this.emit();
   }
 
   clear(): void {
     this.selections.set(this.defaults());
-    this.emit();
   }
 
   private emit(): void {

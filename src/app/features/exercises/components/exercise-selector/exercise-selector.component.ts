@@ -8,20 +8,21 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, NgOptimizedImage } from '@angular/common';
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { Input } from '../../../../core/modules/form/components/input/input.component';
 import { Exercise } from '@bryllim/workout-guide';
 import {
+  EQUIPMENT_OPTIONS,
+  EXERCISE_OPTIONS,
+  exerciseImage,
   ExerciseTypeTranslations,
   MUSCLE_GROUP_OPTIONS,
   MuscleGroup,
   MuscleGroups,
   MuscleTranslations,
-  exerciseImage,
 } from '../../constants/exercises.constant';
 import { ExercisesService } from '../../services/exercises.service';
-import { NgOptimizedImage } from '@angular/common';
 import {
   Filter,
   Filters,
@@ -57,6 +58,18 @@ export class ExerciseSelector implements ControlValueAccessor {
   selectionChange = output<string[]>();
 
   readonly filters: Filter[] = [
+    {
+      id: 'exerciseType',
+      title: 'Tipo',
+      type: 'single',
+      options: [{ id: '', label: 'Todos' }, ...EXERCISE_OPTIONS],
+    },
+    {
+      id: 'equipment',
+      title: 'Equipo',
+      type: 'single',
+      options: [{ id: '', label: 'Todos' }, ...EQUIPMENT_OPTIONS],
+    },
     {
       id: 'muscleGroup',
       title: 'Grupo muscular',

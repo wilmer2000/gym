@@ -9,7 +9,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { filter } from 'rxjs';
-import { Exercise } from '@bryllim/workout-guide';
+import { Exercise, ExerciseType } from '@bryllim/workout-guide';
 import { Container } from '../../../../core/components/container/container.component';
 import {
   Filter,
@@ -19,6 +19,8 @@ import {
 import { Input } from '../../../../core/modules/form/components/input/input.component';
 import { ModalService } from '../../../../core/modules/modal/services/modal.service';
 import {
+  EQUIPMENT_OPTIONS,
+  EXERCISE_OPTIONS,
   MUSCLE_GROUP_OPTIONS,
   MuscleGroup,
   MuscleGroups,
@@ -52,6 +54,24 @@ export class ExerciseListPage {
       type: 'single',
       options: [{ id: '', label: 'Todos' }, ...MUSCLE_GROUP_OPTIONS],
     },
+    {
+      id: 'exerciseType',
+      title: 'Tipo',
+      type: 'single',
+      options: [{ id: '', label: 'Todos' }, ...EXERCISE_OPTIONS],
+    },
+    {
+      id: 'equipment',
+      title: 'Equipo',
+      type: 'single',
+      options: [{ id: '', label: 'Todos' }, ...EQUIPMENT_OPTIONS],
+    },
+    {
+      id: 'stretch',
+      title: 'Estiramiento',
+      type: 'toggle',
+      options: [],
+    },
   ];
 
   readonly search = signal('');
@@ -59,9 +79,13 @@ export class ExerciseListPage {
 
   readonly exercises = computed(() => {
     const group = this.selection('muscleGroup') as MuscleGroup | '';
+    const type = this.selection('exerciseType') as ExerciseType | '';
 
     return this.catalog.search(this.search(), {
       primaryMuscle: group ? MuscleGroups[group] : undefined,
+      exerciseType: type || undefined,
+      equipment: this.selection('equipment') || undefined,
+      isStretch: this.selection('stretch') === 'true' || undefined,
     });
   });
   readonly groups = computed<ExerciseGroup[]>(() => {
@@ -79,7 +103,11 @@ export class ExerciseListPage {
       }))
       .sort((a, b) => a.label.localeCompare(b.label));
   });
-  readonly hasFilters = computed(() => !!this.search().trim() || !!this.selection('muscleGroup'));
+  readonly hasFilters = computed(
+    () =>
+      !!this.search().trim() ||
+      ['muscleGroup', 'exerciseType', 'equipment', 'stretch'].some((id) => !!this.selection(id)),
+  );
 
   constructor() {
     // Downloads the catalog images once, the first time the list is opened.
