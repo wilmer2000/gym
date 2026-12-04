@@ -1,22 +1,17 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { Container } from '../../../../core/components/container/container.component';
 import { Input } from '../../../../core/modules/form/components/input/input.component';
 import { Selector } from '../../../../core/modules/form/components/selector/selector.component';
 import { Section } from '../../../../shared/components/section/section.component';
 import { GOAL_OPTIONS, LEVEL_OPTIONS, SEX_OPTIONS } from '../../constants/profile.constant';
-import {
-  ProfileExperienceLevel,
-  ProfileGoal,
-  ProfileSex,
-} from '../../interfaces/profile';
+import { ProfileExperienceLevel, ProfileGoal, ProfileSex } from '../../interfaces/profile';
 import { ProfileService } from '../../services/profile.service';
-import { Button } from '../../../../core/modules/form/components/button/button.component';
 
 @Component({
   selector: 'app-profile-form',
-  imports: [Container, Section, Input, Selector, FormsModule, RouterLink, Button],
+  imports: [Container, Section, Input, Selector, FormsModule],
   templateUrl: './profile-form.component.html',
   styles: `
     :host {

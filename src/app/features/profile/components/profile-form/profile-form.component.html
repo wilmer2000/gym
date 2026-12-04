@@ -1,13 +1,4 @@
 <app-container title="Editar perfil">
-  <div header>
-        <app-button
-          [iconButton]="true"
-          [icon]="'hugeArrowLeft01'"
-          routerLink="/app/profile"
-          aria-label="Volver"
-        />
-  </div>
-
   <form id="profile-form" (ngSubmit)="save()" class="flex flex-col gap-4">
     <app-section title="Datos personales">
       <app-input

@@ -1,7 +1,7 @@
 <div class="flex items-center gap-2">
-  <div class="flex gap-2 grow overflow-x-auto">
+  <div class="flex gap-2 grow overflow-y-auto">
     @for (badge of badges(); track badge.id) {
-      <app-badge [label]="badge.label" />
+      <app-badge class="whitespace-nowrap" [label]="badge.label" />
     }
   </div>
 

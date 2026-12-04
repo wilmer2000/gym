@@ -1,5 +1,4 @@
 import { Routes } from '@angular/router';
-import { configRoutes } from './core/modules/config/config.route';
 import { installedGuard } from './core/guards/installed.guard';
 import { dashboardRoutes } from './features/dashboard/dashboard.route';
 import { exercisesRoutes } from './features/exercises/exercises.route';
@@ -33,7 +32,6 @@ export const routes: Routes = [
       ...trainingRoutes,
       ...exercisesRoutes,
       ...profileRoutes,
-      ...configRoutes,
       {
         path: '**',
         redirectTo: '',

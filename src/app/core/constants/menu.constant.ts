@@ -5,6 +5,5 @@ export const MENU_ITEMS: NavItem[] = [
   { label: 'Planes', route: '/app/plans', icon: 'hugeDocumentValidation' },
   { label: 'Entrenamiento', route: '/app/training', icon: 'hugeWorkoutRun' },
   { label: 'Ejercicios', route: '/app/exercises', icon: 'hugeEquipmentGym03' },
-  { label: 'Configuración', route: '/app/config', icon: 'hugeSettings01' },
   { label: 'Perfil', route: '/app/profile', icon: 'hugeWorkoutRun' },
 ];
