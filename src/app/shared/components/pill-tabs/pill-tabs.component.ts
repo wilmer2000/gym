@@ -129,7 +129,7 @@ export class PillTabs {
         (tab) =>
           tab.link &&
           this.router.isActive(tab.link, {
-            paths: 'subset',
+            paths: 'exact',
             queryParams: 'ignored',
             fragment: 'ignored',
             matrixParams: 'ignored',

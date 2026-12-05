@@ -1,7 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
-import { Container } from '../../../../core/components/container/container.component';
 import { Input } from '../../../../core/modules/form/components/input/input.component';
 import { Selector } from '../../../../core/modules/form/components/selector/selector.component';
 import { Section } from '../../../../shared/components/section/section.component';
@@ -11,7 +9,7 @@ import { ProfileService } from '../../services/profile.service';
 
 @Component({
   selector: 'app-profile-form',
-  imports: [Container, Section, Input, Selector, FormsModule],
+  imports: [Section, Input, Selector, FormsModule],
   templateUrl: './profile-form.component.html',
   styles: `
     :host {
@@ -23,7 +21,6 @@ import { ProfileService } from '../../services/profile.service';
 })
 export class ProfileFormPage {
   private readonly profileService = inject(ProfileService);
-  private readonly router = inject(Router);
   private profileId = this.profileService.profileId;
 
   readonly sexOptions = SEX_OPTIONS;
@@ -134,8 +131,6 @@ export class ProfileFormPage {
       targetCalories: Math.round(this.targetCaloriesValue() ?? 0),
       targetProtein: Math.round(this.targetProteinValue() ?? 0),
     });
-
-    void this.router.navigate(['/app/profile']);
   }
 
   private numeric(value: string): number | null {

@@ -4,35 +4,35 @@ export const profileRoutes: Routes = [
   {
     path: 'profile',
     loadComponent: () =>
-      import('./components/profile/profile.component').then((m) => m.ProfilePage),
+      import('../../core/components/page-base/page-base.component').then((m) => m.PageBase),
+    data: {
+      tabs: [
+        { id: 'profile', label: 'Perfil', link: '/app/profile' },
+        { id: 'measurements', label: 'Mediciones', link: '/app/profile/measurements' },
+        { id: 'config', label: 'Config', link: '/app/profile/config' },
+      ],
+    },
     children: [
       {
         path: '',
-        pathMatch: 'full',
-        redirectTo: 'profile',
-      },
-      {
-        path: 'profile',
-        loadComponent: () =>
-          import('./components/profile-view/profile-view.component').then((m) => m.ProfileViewPage),
-      },
-      {
-        path: 'config',
-        loadComponent: () =>
-          import('../../core/modules/config/components/config/config.component').then(
-            (m) => m.Config,
-          ),
-      },
-      {
-        path: 'edit',
+        title: 'Perfil',
         loadComponent: () =>
           import('./components/profile-form/profile-form.component').then((m) => m.ProfileFormPage),
       },
       {
         path: 'measurements',
+        title: 'Mediciones',
         loadComponent: () =>
           import('./components/measurements-list/measurements-list.component').then(
             (m) => m.MeasurementsListPage,
+          ),
+      },
+      {
+        path: 'config',
+        title: 'Configuración',
+        loadComponent: () =>
+          import('../../core/modules/config/components/config/config.component').then(
+            (m) => m.Config,
           ),
       },
     ],

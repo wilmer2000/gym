@@ -1,10 +1,8 @@
-<app-container title="Configuración">
-  <div class="flex flex-col gap-12">
-    <app-section title="Perfil">
-      <p>Volvé a completar tus datos básicos cuando quieras.</p>
-      <button (click)="startOnboarding()">Volver a hacer el onboarding</button>
-    </app-section>
-    <app-database-section />
-    <app-delete-account-section />
-  </div>
-</app-container>
+<div class="flex flex-col gap-12">
+  <app-section title="Perfil">
+    <p>Volvé a completar tus datos básicos cuando quieras.</p>
+    <button (click)="startOnboarding()">Volver a hacer el onboarding</button>
+  </app-section>
+  <app-database-section />
+  <app-delete-account-section />
+</div>

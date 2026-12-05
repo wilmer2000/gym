@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NgIcon } from '@ng-icons/core';
 import { filter } from 'rxjs';
-import { Container } from '../../../../core/components/container/container.component';
 import {
   DateRange,
   RangeDate,
@@ -13,11 +12,10 @@ import { ProfileService } from '../../services/profile.service';
 import { displayDay, today } from '../../utils/date';
 import { MeasurementForm } from '../measurement-form/measurement-form.component';
 import { Button } from '../../../../core/modules/form/components/button/button.component';
-import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-measurements-list',
-  imports: [Container, RangeDate, NgIcon, Button, RouterLink],
+  imports: [RangeDate, NgIcon, Button],
   templateUrl: './measurements-list.component.html',
   styles: `
     :host {
