@@ -4,62 +4,57 @@
 2. Mandatory stack
    Angular 21 standalone: no .module.ts. Config in app.config.ts.
    Components use OnPush and inline template: / styles:. Large markup uses a sibling .html with templateUrl.
-   Tailwind v4 via @tailwindcss/postcss. Use utilities without the u- prefix (w-56, py-8, bg-gray-950). Theme tokens live in src/styles.css.
-   SQLite (sql.js) in the browser, persisted as a binary in IndexedDB (sqlite_store). The wasm is copied from node_modules/sql.js/dist/ to db/ at build time (npm run build-sql).
-   Dependencies: @bryllim/workout-guide (base framework), @ng-icons/core + @ng-icons/huge-icons (registered via provideIcons), chart.js / js-chart-json, rxjs, puppeteer (screenshots).
+   Tailwind v4 via @tailwindcss/postcss. Use utilities without the u- prefix (w-56, py-8, bg-gray-950). Theme tokens live in src/styles.css (@theme: primary, secondary, app; glass/card utilities).
+   SQLite (sql.js) in the browser, persisted as a binary in IndexedDB (sqlite_store). The wasm is copied to db/ at build time (angular.json asset and npm run build-sql).
+   Dependencies: @bryllim/workout-guide (exercise catalog and assets), @angular/cdk, @angular/service-worker, @ng-icons/core + @ng-icons/huge-icons (registered via provideIcons), chart.js (core/components/chart), rxjs, sql.js, puppeteer (screenshots).
 
 3. Architecture (explicit layers)
    Data flows strictly in one direction:
    Component → Service → Repository → SQLite (sql.js) → IndexedDB
 
-Component: presentation only. No SQL, no SqlDatabase calls, no repository instantiation. It talks to a feature service (or ConfigService in the documented exception).
-Service: feature-scoped, injected via Angular DI. Orchestrates use cases, calls one or more repositories, exposes signals/observables. One service per feature (or per concern). Services bind schemas to a connection.
+Component: presentation only. No SQL, no SqlDatabase calls. It talks to a feature service (or ConfigService in the documented exception).
+Service: feature-scoped, injected via Angular DI. Orchestrates use cases, calls one or more repositories, exposes signals/observables. dashboard, exercises, profile and training have one. Repositories are @Injectable({providedIn: 'root'}) and inject MainSqlService; the plans feature still injects them directly — do not copy that, add a service when touching it.
 Repository: extends RepositoryBase<T> (core/modules/database/repository/). Declares only: table, default order, id column, and toRow() / fromRow(). SQL generation, bulk save and persistence live in the base — do not reimplement them.
-SQLite (sql.js): SqlDatabase (core/modules/database/services/sql-database.ts) keeps one in-memory Database per connection (dbKey) and persists the binary to IndexedDB (sqlite_store). The wasm is loaded once and shared.
+SQLite (sql.js): SqlDatabase (core/modules/database/services/sql-database.ts) keeps one in-memory Database per connection (dbKey) and persists the binary to IndexedDB (sqlite_store). MainSqlService (same folder) is the only connection: dbKey gym_main, schema = MAIN_SCHEMA + PROFILE_SCHEMA + TRAINING_SCHEMA. The wasm is loaded once and shared.
 IndexedDB: storage only; nobody outside SqlDatabase reads/writes it.
-Hard rule: a component must never import SqlDatabase or a repository directly. If you feel the need, you're missing a service method.
+Hard rule: a component must never import SqlDatabase. If you feel the need, you're missing a service method.
 
 4. Structure
    src/app/
-   ├── app.routes.ts # main routes (menu, features, config)
-   ├── app.shell.html # PWA manifest
-   ├── app.config.ts # app configuration and initialization
+   ├── app.component.ts # router outlet
+   ├── app.config.ts # providers and DB initialization
+   ├── app.routes.ts # landing, onboarding, /app shell
    ├── core/ # everything reusable
-   │ ├── components/ # container, form, layout, material, table, window
-   │ ├── modules/ # analytics, color, config, database, filters, form,
-   │ │ # http, icons, markdown, material, menu, metrics,
-   │ │ # navigation, records, records-table, search, table,
-   │ │ # table-pager, template, time, websocket
-   │ ├── prompts/ # prompts (UI and CLI)
-   │ ├── repository/ # shared repository contracts
-   │ ├── routes/ # shared routes
-   │ ├── services/ # storage
-   │ └── shared/ # shared interfaces
-   ├── shared/
-   │ └── components/ # reusable presentational components (badge, disc, drag-list, section, week)
-   └── features/ # dashboard, exercises, plans, profile
-   └── <name>/ # components/ + constants/ schemas/ interfaces/
+   │ ├── components/ # chart, container, landing, layout (base, menu), page-base, pwa-update
+   │ ├── constants/ # menu.constant.ts
+   │ ├── guards/ # installed.guard.ts
+   │ ├── modules/ # config, database, filters, form, icons, modal, table
+   │ ├── services/ # install, layout, storage
+   │ └── utils/ # date.util.ts
+   ├── features/ # dashboard, exercises, onboarding, plans, profile, training
+   │ └── <name>/ # components/ + <name>.route.ts; plus constants/, guards/, interfaces/
+   │ # pipes/, repositories/, schema.ts, services/, utils/ as needed
+   └── shared/
+   │ └── components/ # aurora-background, badge, disc, drag-list, pill-tabs, section, week
 
-repositories/ pipes/ utils/ and <name>.route.ts
-Each feature declares its own menu items; the menu is extensible. Root path redirects to the dashboard.
+Routes: '' → landing (installedGuard sends an installed PWA to /app), /onboarding, and /app guarded by onboardingGuard inside the Base layout. /app children: dashboard, plans, training, exercises, profile; '' redirects to dashboard; ** → /app. Menu items live in core/constants/menu.constant.ts.
 
 5. Golden rules
    Reuse core/ before creating or installing an equivalent. If it exists in src/app/core/, use it.
-   Reuse src/app/shared/components/ (badge, disc, drag-list, section, week) before writing a new presentational component. Chips with an icon + label use app-badge ([icon], [label], [color]; color defaults to bg-gray-600/30).
-   One folder per feature in src/app/features/<name>/ with <name>.route.ts, components, schemas and services.
-   Forms → wrappers from core/modules/form/.
-   Tables → Table / TablePager (or RecordsTable) with Filter[] from core/modules/filters/.
-   New data → add tables to the feature's schema.ts, bind them in a SQL service (extension of SqlDatabase), register initialization in app.config.ts.
+   Reuse src/app/shared/components/ (aurora-background, badge, disc, drag-list, pill-tabs, section, week) before writing a new presentational component. Chips with an icon + label use app-badge ([icon], [label], [color]; color defaults to bg-gray-600/30).
+   One folder per feature in src/app/features/<name>/ with <name>.route.ts, components, and only the folders it needs (services, repositories, schema.ts, pipes, guards, utils).
+   Forms → wrappers from core/modules/form/ (button, input, selector, search-select, text-area, toggle, range-date).
+   Tables → Table / TablePager / RecordsTable / Pager from core/modules/table/ with Filter[] from core/modules/filters/.
+   New data → add tables to the feature's schema.ts, include it in MainSqlService.schema, add migrations in MainSqlService.migrate.
    UI in Spanish, code in English.
    Respect the layers. Component → Service → Repository → SQLite. No shortcuts.
 
 6. Data model
-   Connections:
-   gym_main → MAIN_SCHEMA (features/plans/schema.ts)
-   gym_exercises → EXERCISES_SCHEMA (features/exercises/schema.ts)
-   Migrations are declared next to the schema (e.g. PLAN_EXERCISES_SETS_MIGRATION).
+   One connection: gym_main (MainSqlService) = MAIN_SCHEMA (features/plans/schema.ts) + PROFILE_SCHEMA (features/profile/schema.ts) + TRAINING_SCHEMA (features/training/schema.ts). Seed: PROFILE_SEED (features/profile/schema.ts).
+   The exercise catalog is not in SQLite: it comes from @bryllim/workout-guide; ExercisesService normalizes it to Spanish names. The legacy gym_exercises DB is deleted by intiDatabase.
+   Migrations live in MainSqlService.migrate (sets column, training_sets backfill, exercise id rename) and next to the schema (e.g. PLAN_EXERCISES_SETS_MIGRATION).
    Repositories extend RepositoryBase<T> and declare only table, default order, id column and toRow() / fromRow().
-   ConfigService is the documented exception: it calls SqlDatabase directly for backup/restore of the binary. Do not copy this pattern elsewhere.
+   ConfigService is the documented exception: it calls MainSqlService/SqlDatabase directly for usage and backup/restore of the binary. Do not copy this pattern elsewhere.
    Initialization is called intiDatabase (sic — do not "fix" the typo without asking).
 
 7. Coding instructions — "lazy senior" mode
@@ -75,7 +70,7 @@ Each feature declares its own menu items; the menu is extensible. Root path redi
    No new dependencies unless core/ genuinely cannot solve it. Justify if you add one.
 
 8. Tooling: Angular MCP (local LLM)
-   This repo has the Angular MCP enabled. It runs a local LLM that can answer Angular-specific questions (APIs, syntax, CLI, migrations, signals, router, forms, etc.).
+   This repo has the Angular MCP enabled (opencode.jsonc, via npx @angular/cli mcp). It runs a local LLM that can answer Angular-specific questions (APIs, syntax, CLI, migrations, signals, router, forms, etc.).
 
 Rules for using it:
 
@@ -86,28 +81,28 @@ Budget: if you can't locate the right file/API/pattern quickly, ask. A short que
 
 9. Scripts
    Script What it does
-   npm run serve Dev server on localhost:8080 (runs build-sql).
-   npm run start Same as serve.
-   npm run build-sql Copies sql.wasm from node_modules/sql.js/dist/ to db/.
-   npm run run build-sql + run the PWA.
-   npm run build Production build (registers service worker via ngsw-config.json).
-   ng deploy Serves dist/; --preview available.
+   npm start / ng serve Dev server.
+   npm run build Production build (registers the service worker via ngsw-config.json). Output: dist/gym/browser; deployable with wrangler.jsonc.
+   npm run watch Development build in watch mode.
+   npm test Vitest via @angular/build:unit-test; pretest runs build-sql.
+   npm run build-sql Copies sql-wasm.wasm from node_modules/sql.js/dist/ to db/.
 
 10. Conventions
     Components: standalone (implicit in v21), changeDetection: OnPush.
     Styles: Tailwind utility classes; theme tokens only in src/styles.css.
-    Icons: register via provideIcons, use @ng-icons/huge-icons.
-    Routes: <name>.route.ts per feature; root redirect to dashboard.
-    PWA: PwaUpdate (src/app/PwaUpdate/) handles reload when a new version is ready — do not duplicate.
+    Icons: register via provideIcons in core/modules/icons/init.icons.ts, use @ng-icons/huge-icons.
+    Routes: <name>.route.ts per feature; /app redirects to dashboard.
+    PWA: PwaUpdate (core/components/pwa-update) handles reload when a new version is ready — do not duplicate.
     Repositories: extend RepositoryBase<T>; never reimplement generic SQL.
     Pipes: feature-specific pipes in features/<name>/pipes/<name>.pipe.ts, standalone, one export per pipe (e.g. exercise.pipe.ts: exerciseType, exerciseTypeIcon, exerciseEquipment, exerciseEquipmentIcon).
+    Tests: Vitest with co-located *.spec.ts; DB tests import 'fake-indexeddb/auto'.
 
 11. Do NOT
     ❌ Create .module.ts or NgModules.
     ❌ Add third-party UI libs when core/components/ already covers it.
     ❌ Use the u- prefix on Tailwind classes.
     ❌ Rename intiDatabase to initDatabase without asking.
-    ❌ Call SqlDatabase or repositories from a component.
+    ❌ Call SqlDatabase or a repository from a component (plans is the legacy exception; don't extend it).
     ❌ Edit the SQLite binary by hand or change the sqlite_store key.
     ❌ Introduce new dependencies without checking core/.
     ❌ Wander the codebase for more than a couple of minutes — ask the user if you can't find it.
@@ -117,8 +112,8 @@ Budget: if you can't locate the right file/API/pattern quickly, ask. A short que
     □ Does the feature follow src/app/features/ structure?
     □ Do forms use core/modules/form/ wrappers?
     □ Do tables use Table / TablePager / RecordsTable with Filter[]?
-    □ If new data: schema.ts + repository + app.config.ts?
+    □ If new data: schema.ts + MainSqlService.schema + migration?
     □ Does the flow respect Component → Service → Repository → SQLite?
     □ Is the UI in Spanish and Tailwind prefix-free?
     □ Is this the smallest diff that solves the problem?
-    □ Does npm run serve compile and does the PWA work?
+    □ Does npm run build compile, does npm test pass, and does the PWA work?
