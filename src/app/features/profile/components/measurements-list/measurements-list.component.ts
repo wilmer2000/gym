@@ -30,7 +30,6 @@ export class MeasurementsListPage {
   private readonly modal = inject(ModalService);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly range = signal<DateRange>({ from: '', to: '' });
   readonly rows = signal<Measurement[]>([]);
 
   constructor() {
@@ -38,11 +37,14 @@ export class MeasurementsListPage {
   }
 
   load(): void {
-    this.rows.set(this.profileService.listMeasurements(this.range()));
+    const current = {
+      from: '',
+      to: '',
+    };
+    this.rows.set(this.profileService.listMeasurements(current));
   }
 
   changeRange(range: DateRange): void {
-    this.range.set(range);
     this.load();
   }
 
