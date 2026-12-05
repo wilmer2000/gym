@@ -1,5 +1,8 @@
 <div class="flex items-center gap-2">
   <div class="flex gap-2 grow overflow-y-auto">
+    @if (!badges().length) {
+      <span class="text-sm text-gray-400 pl-2">Filtros</span>
+    }
     @for (badge of badges(); track badge.id) {
       <app-badge class="whitespace-nowrap" [label]="badge.label" />
     }
@@ -13,89 +16,4 @@
       (click)="openFilters()"
     />
   }
-
 </div>
-
-@if (modalOpen()) {
-  <div
-    class="fixed inset-0 z-40 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
-    (click)="cancel()"
-  >
-    <div class="card w-full max-w-md" (click)="$event.stopPropagation()">
-      <div class="flex justify-end p-4 pb-0">
-        <app-button
-          [iconButton]="true"
-          [icon]="'hugeDelete01'"
-          aria-label="Limpiar filtros"
-          (click)="clear()"
-        />
-      </div>
-
-      <div class="flex flex-col gap-3 p-4">
-        @for (filter of filters(); track filter.id) {
-          @switch (filter.type) {
-            @case ('date-range') {
-              <app-range-date
-                [showClean]="false"
-                [initial]="rangeValue(filter.id)"
-                (rangeChange)="setRange(filter.id, $event)"
-              />
-            }
-            @case ('search-selection') {
-              <app-search-select
-                [id]="filter.id"
-                [label]="label(filter)"
-                [options]="filter.options"
-                [text]="searchText()"
-                (searchChange)="setSearch(filter.id, $event)"
-              />
-            }
-            @case ('search') {
-              <!-- El texto se muestra dentro de app-search-select -->
-            }
-            @case ('multi') {
-              <app-selector
-                [id]="filter.id"
-                [label]="label(filter)"
-                [options]="filter.options"
-                [ngModel]="optionValue(filter.id)"
-                (ngModelChange)="selectOption(filter.id, $event)"
-              />
-            }
-            @case ('single') {
-              <app-selector
-                [id]="filter.id"
-                [label]="label(filter)"
-                [options]="filter.options"
-                [ngModel]="optionValue(filter.id)"
-                (ngModelChange)="selectOption(filter.id, $event)"
-              />
-            }
-            @case ('toggle') {
-              <app-toggle
-                [id]="filter.id"
-                [label]="label(filter)"
-                [ngModel]="toggleValue(filter.id)"
-                (ngModelChange)="setToggle(filter.id, $event)"
-              />
-            }
-            @default {
-              <app-input
-                [id]="filter.id"
-                [label]="label(filter)"
-                [type]="filter.type"
-                [ngModel]="inputValue(filter.id)"
-                (ngModelChange)="setInput(filter.id, $event)"
-              />
-            }
-          }
-        }
-      </div>
-
-      <footer class="flex gap-2 p-4 pt-0">
-        <button type="button" class="btn-secondary" (click)="cancel()">Cancelar</button>
-        <button type="button" (click)="accept()">Aceptar</button>
-      </footer>
-    </div>
-  </div>
-}
