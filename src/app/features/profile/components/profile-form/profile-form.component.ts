@@ -6,20 +6,19 @@ import { Section } from '../../../../shared/components/section/section.component
 import { GOAL_OPTIONS, LEVEL_OPTIONS, SEX_OPTIONS } from '../../constants/profile.constant';
 import { ProfileExperienceLevel, ProfileGoal, ProfileSex } from '../../interfaces/profile';
 import { ProfileService } from '../../services/profile.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-profile-form',
   imports: [Section, Input, Selector, FormsModule],
   templateUrl: './profile-form.component.html',
-  styles: `
-    :host {
-      display: block;
-      width: 100%;
-    }
-  `,
+  host: {
+    class: 'block w-full',
+  },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProfileFormPage {
+  private readonly router = inject(Router);
   private readonly profileService = inject(ProfileService);
   private profileId = this.profileService.profileId;
 
@@ -106,6 +105,10 @@ export class ProfileFormPage {
     this.targetWeight.set(profile.targetWeight === null ? '' : String(profile.targetWeight));
     this.targetCalories.set(profile.targetCalories === null ? '' : String(profile.targetCalories));
     this.targetProtein.set(profile.targetProtein === null ? '' : String(profile.targetProtein));
+  }
+
+  startOnboarding(): void {
+    void this.router.navigate(['/onboarding']);
   }
 
   save(): void {

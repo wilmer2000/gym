@@ -1,25 +1,14 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { Router } from '@angular/router';
-import { Section } from '../../../../../shared/components/section/section.component';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { DatabaseSection } from '../sections/database-section/database-section.component';
 import { DeleteAccountSection } from '../sections/delete-account-section/delete-account-section.component';
 
 @Component({
   selector: 'app-config',
-  imports: [DatabaseSection, DeleteAccountSection, Section],
+  imports: [DatabaseSection, DeleteAccountSection],
   templateUrl: './config.component.html',
-  styles: `
-    :host {
-      display: block;
-      width: 100%;
-    }
-  `,
+  host: {
+    class: 'block w-full',
+  },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Config {
-  private readonly router = inject(Router);
-
-  startOnboarding(): void {
-    void this.router.navigate(['/onboarding']);
-  }
-}
+export class Config {}

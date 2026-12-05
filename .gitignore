@@ -45,6 +45,7 @@ __screenshots__/
 Thumbs.db
 
 # DB files
+/db
 src/app/db
 src/app/db/*
 
