@@ -31,6 +31,13 @@ describe('ExercisesService', () => {
     expect(results.every((exercise) => exercise.id === exercise.slug)).toBe(true);
   });
 
+  it('shows Spanish names and finds them by Spanish search', () => {
+    expect(service.find('bench-press')?.name).toBe('Press de banca');
+    expect(
+      service.search('press de banca').some((exercise) => exercise.slug === 'bench-press'),
+    ).toBe(true);
+  });
+
   it('prefetches every catalog image and reports progress', async () => {
     const fetch = vi.fn().mockResolvedValue({});
     vi.stubGlobal('fetch', fetch);

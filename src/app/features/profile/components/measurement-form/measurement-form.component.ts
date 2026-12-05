@@ -102,14 +102,13 @@ export class MeasurementForm {
 
       this.modal.guard(id, () => {
         if (this.valid()) {
-          this.data().row = {
-            id: this.data().row.id,
-            profileId: this.data().row.profileId,
+          // Mutated in place: the opener keeps its own reference to this row.
+          Object.assign(this.data().row, {
             date: this.date(),
             weight: Number(this.weight()),
             bodyFat: this.bodyFat().trim() === '' ? null : Number(this.bodyFat()),
             notes: this.notes().trim() || null,
-          };
+          });
         }
 
         return this.valid();

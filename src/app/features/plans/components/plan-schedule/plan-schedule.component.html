@@ -6,6 +6,7 @@
       @for (day of weekdays; track day.value) {
         <button
           type="button"
+          class="text-xs"
           [class.bg-gray-400!]="!selectedDays().includes(day.value)"
           [attr.aria-pressed]="selectedDays().includes(day.value)"
           (click)="toggleDay(day.value)"
